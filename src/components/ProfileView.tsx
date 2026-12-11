@@ -3,6 +3,7 @@ import { ShieldCheck, LogOut } from 'lucide-react';
 import { apiCall } from '../lib/api';
 import type { User } from '../types';
 import { Avatar, inputCls, labelCls, primaryBtnCls, secondaryBtnCls, useToast } from './UI';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface ProfileViewProps {
   user: User;
@@ -80,10 +81,13 @@ export function ProfileView({
             </p>
           </div>
         </div>
-        <button type="button" onClick={() => void onSignOut()} className={secondaryBtnCls}>
-          <LogOut className="w-4 h-4" />
-          Sign out
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton />
+          <button type="button" onClick={() => void onSignOut()} className={secondaryBtnCls}>
+            <LogOut className="w-4 h-4" />
+            Sign out
+          </button>
+        </div>
       </div>
 
       {/* Account */}

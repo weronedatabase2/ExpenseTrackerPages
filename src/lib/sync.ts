@@ -6,6 +6,7 @@ let mqttClient: any = null;
 let connected = false;
 let started = false;
 let pollTimer: number | null = null;
+let pollingInFlight = false;
 let mqttLoadPromise: Promise<boolean> | null = null;
 
 const topics = new Map<string, boolean>();
@@ -95,6 +96,11 @@ async function connectMqtt() {
 
 async function pollVersions() {
   if (!getSessionToken()) return;
+  if (pollingInFlight) return;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+  pollingInFlight = true;
   try {
     const data = await apiCall<{ versions: Record<string, number> }>('getVersions', {});
     const versions = data?.versions || {};
@@ -111,6 +117,31 @@ async function pollVersions() {
     }
   } catch {
     // best-effort polling
+  } finally {
+    pollingInFlight = false;
+  }
+}
+
+function scheduleNextPoll() {
+  if (!started) return;
+  if (pollTimer !== null) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  }
+  const baseInterval = getRuntimeConfig().pollMs || 30000;
+  // When MQTT live sync is connected, back off fallback polling to 3x interval to reduce GAS load across concurrent users
+  const target = connected ? Math.max(baseInterval * 3, 90000) : baseInterval;
+  // Spread concurrent clients with ±20% jitter to avoid thundering-herd polling
+  const jitter = Math.floor((Math.random() - 0.5) * target * 0.4);
+  pollTimer = window.setTimeout(async () => {
+    await pollVersions();
+    scheduleNextPoll();
+  }, Math.max(10000, target + jitter));
+}
+
+function handleVisibilityChange() {
+  if (document.visibilityState === 'visible' && getSessionToken()) {
+    void pollVersions();
   }
 }
 
@@ -118,8 +149,8 @@ export const Sync = {
   init() {
     if (started) return;
     started = true;
-    const interval = getRuntimeConfig().pollMs || 30000;
-    pollTimer = window.setInterval(pollVersions, interval);
+    scheduleNextPoll();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     void connectMqtt();
   },
 
@@ -184,8 +215,10 @@ export const Sync = {
   },
 
   cleanup() {
+    started = false;
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
     if (pollTimer !== null) {
-      clearInterval(pollTimer);
+      clearTimeout(pollTimer);
       pollTimer = null;
     }
   },

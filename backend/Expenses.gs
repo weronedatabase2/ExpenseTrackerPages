@@ -196,13 +196,15 @@ function createExpenseRecord_(groupId, actor, data) {
   if (type === 'expense') {
     var normSplits = normaliseExactSplits_(amount, baseAmount, fxRate, data.splitMode, data.splits);
     splitRows = Money.computeSplits_(baseAmount, data.splitMode, normSplits);
-    for (var i = 0; i < splitRows.length; i++) {
-      insert_('ExpenseSplits', {
-        expenseId: expense.expenseId,
-        groupId: groupId,
-        userId: splitRows[i].userId,
-        amountOwed: splitRows[i].amountOwed
-      });
+    if (splitRows.length) {
+      insertMany_('ExpenseSplits', splitRows.map(function (sr) {
+        return {
+          expenseId: expense.expenseId,
+          groupId: groupId,
+          userId: sr.userId,
+          amountOwed: sr.amountOwed
+        };
+      }));
     }
   }
   return { expense: expense, splits: splitRows };
@@ -373,11 +375,15 @@ Expenses.updateExpense_ = function (payload, user) {
       var splitRows = Money.computeSplits_(patch.baseAmount, splitMode, normSplits);
       update_('Expenses', expenseId, { splitMode: splitMode });
       deleteWhere_('ExpenseSplits', function (s) { return String(s.expenseId) === expenseId; });
-      for (var j = 0; j < splitRows.length; j++) {
-        insert_('ExpenseSplits', {
-          expenseId: expenseId, groupId: groupId,
-          userId: splitRows[j].userId, amountOwed: splitRows[j].amountOwed
-        });
+      if (splitRows.length) {
+        insertMany_('ExpenseSplits', splitRows.map(function (sr) {
+          return {
+            expenseId: expenseId,
+            groupId: groupId,
+            userId: sr.userId,
+            amountOwed: sr.amountOwed
+          };
+        }));
       }
     } else {
       deleteWhere_('ExpenseSplits', function (s) { return String(s.expenseId) === expenseId; });

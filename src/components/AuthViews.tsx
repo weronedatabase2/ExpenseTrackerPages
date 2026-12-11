@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Wallet, Split, PieChart } from 'lucide-react'
 import { apiCall, setSessionToken } from '../lib/api';
 import type { User } from '../types';
 import { inputCls, labelCls, primaryBtnCls, useToast } from './UI';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 
@@ -147,15 +148,18 @@ export function AuthViews({
           SplitSpend
         </span>
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onToggleDark}
-            aria-label="Toggle color theme"
-            title="Toggle light/dark mode"
-            className="p-1 text-xl leading-none bg-transparent border-0 cursor-pointer select-none hover:opacity-80 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
-          >
-            🌗
-          </button>
+          <div className="flex items-center gap-2.5">
+            <PWAInstallButton compact />
+            <button
+              type="button"
+              onClick={onToggleDark}
+              aria-label="Toggle color theme"
+              title="Toggle light/dark mode"
+              className="p-1 text-xl leading-none bg-transparent border-0 cursor-pointer select-none hover:opacity-80 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
+            >
+              🌗
+            </button>
+          </div>
         </div>
       </header>
 

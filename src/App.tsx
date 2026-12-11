@@ -29,6 +29,7 @@ import { AuthViews, type AuthMode } from './components/AuthViews';
 import { DashboardView } from './components/DashboardView';
 import { GroupWorkspace } from './components/GroupWorkspace';
 import { ProfileView } from './components/ProfileView';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 
 type ParsedRoute =
   | { page: 'auth'; mode: AuthMode; resetToken?: string }
@@ -432,6 +433,7 @@ function AppShell() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton compact />
             <button
               type="button"
               onClick={() => setDark((d) => !d)}
@@ -637,6 +639,7 @@ function AppShell() {
           </button>
         </div>
       </Modal>
+      <OfflineIndicator />
     </div>
   );
 }
