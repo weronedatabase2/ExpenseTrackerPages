@@ -2,4 +2,5 @@ node_modules
 dist
 .env
 .gas-sync-state.json
+.gas-deploy-state.json
 *.log

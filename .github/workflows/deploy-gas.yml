@@ -1,0 +1,54 @@
+name: Deploy Google Apps Script Backend
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'backend/**'
+  workflow_dispatch:
+    inputs:
+      description:
+        description: 'Optional Apps Script version description'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-gas
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Push /backend & deploy new Apps Script version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install tsx runner
+        run: npm install --no-save tsx
+
+      - name: Push /backend and deploy new version
+        env:
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          GAS_CLIENT_ID: ${{ secrets.GAS_CLIENT_ID }}
+          GAS_CLIENT_SECRET: ${{ secrets.GAS_CLIENT_SECRET }}
+          GAS_REFRESH_TOKEN: ${{ secrets.GAS_REFRESH_TOKEN }}
+          INPUT_DESC: ${{ github.event.inputs.description }}
+        run: |
+          DESC="$INPUT_DESC"
+          if [ -z "$DESC" ]; then
+            DESC="GitHub deploy (${GITHUB_SHA::7})"
+          fi
+          npx tsx scripts/deploy-gas.ts --force "--desc=$DESC"

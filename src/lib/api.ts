@@ -76,7 +76,7 @@ async function postJson(action: string, payload: Record<string, unknown>) {
   const url = runtimeConfig.apiUrl;
   if (!url) {
     throw makeError(
-      'Backend Web App URL is not configured. Open Apps Script Sync to deploy or set your /exec URL.',
+      'Backend Web App URL is not configured in config.js.',
       'NOT_CONFIGURED'
     );
   }

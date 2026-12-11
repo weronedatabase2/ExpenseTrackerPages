@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Apps Script Auto-Sync Setup Guide</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 120ms ease, border-color 120ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #f1f5f9; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .lead {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .prompt-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14.5px;
+    }
+
+    .step input[type="checkbox"] {
+      margin-top: 4px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step input:checked + .step-body {
+      opacity: 0.55;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .cmd-row code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    .copy-mini {
+      appearance: none;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-mini:hover { background: #334155; }
+
+    code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    a:hover { text-decoration: underline; }
+
+    .note {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 600px) {
+      .card { padding: 18px 16px; }
+      h1 { font-size: 22px; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+      td { border: none; padding: 3px 0; }
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .header-actions, .btn, .copy-mini { display: none !important; }
+      .card { break-inside: avoid; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Google Apps Script Auto-Sync Setup</h1>
+        <p class="subtitle">Link Google AI Studio &amp; GitHub to push and deploy <code>/backend</code> automatically.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="download-btn">Download HTML</button>
+        <button type="button" class="btn" onclick="window.print()">Print</button>
+      </div>
+    </header>
+
+    <!-- 1. Reusable Prompt (Top, verbatim) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="section-tag">Step 1 · Run in AI Studio</div>
+          <h2>Reusable Prompt</h2>
+        </div>
+        <button type="button" class="btn btn-primary" data-copy-target="reusable-prompt">Copy prompt</button>
+      </div>
+      <p class="lead">Copy and paste this prompt into your AI Studio chat first:</p>
+      <pre class="prompt-box" id="reusable-prompt">Set up an automated, headless deployment pipeline from the `/backend` folder (`*.gs` files and `appsscript.json`) to Google Apps Script that works both inside AI Studio during development and via GitHub Actions — with NO Apps Script sync UI, NO login buttons, and NO database/Firebase packages added to the app.
+
+Requirements:
+1. Create `/scripts/deploy-gas.ts` (runnable via `npm run deploy:gas`) that:
+   - Scans `/backend/*.gs` and `/backend/appsscript.json` and hashes their contents (skipping unchanged pushes unless `--force` is passed).
+   - Authenticates strictly via environment secrets: `GAS_SCRIPT_ID` (required), `GAS_DEPLOYMENT_ID` (optional — updates the existing Web App deployment in place to keep the same `/exec` URL, or creates a new Web App deployment if omitted), and `CLASPRC_JSON` (full JSON from `~/.clasprc.json`, supporting both clasp v2 and v3 formats and refreshing the OAuth access token via `https://oauth2.googleapis.com/token`).
+   - Uses the Google Apps Script REST API (`https://script.googleapis.com/v1/projects/{scriptId}`) to: (a) PUT `/content` with all `/backend` files, (b) POST `/versions` to create a new immutable version, and (c) PUT `/deployments/{deploymentId}` (or POST `/deployments`) to deploy the new version.
+   - Updates `config.js` if a new `/exec` URL is created, records non-secret sync metadata in `.gas-deploy-state.json` (gitignored), and never logs or persists tokens.
+2. In `server.ts`, add a dev-only (`NODE_ENV !== 'production'`) background watcher on `/backend` that automatically runs `deployGasBackend()` on startup and whenever `/backend` files change whenever `GAS_SCRIPT_ID` and `CLASPRC_JSON` are present in `process.env` — without exposing any HTTP endpoints or frontend UI.
+3. Add `/.github/workflows/deploy-gas.yml` (least-privilege `contents: read`, serialized with `concurrency`, and safe `env:` input passing) triggered on pushes to `main`/`master` affecting `backend/**` and on `workflow_dispatch`, running `npx tsx scripts/deploy-gas.ts --force` using GitHub Secrets `GAS_SCRIPT_ID`, `GAS_DEPLOYMENT_ID`, and `CLASPRC_JSON`.
+4. List only `GAS_SCRIPT_ID`, `GAS_DEPLOYMENT_ID`, and `CLASPRC_JSON` in `.env.example` so they appear cleanly in AI Studio's Secrets panel, and ignore `.gas-deploy-state.json` and `.env` in `.gitignore`.</pre>
+    </section>
+
+    <!-- 2. Enable API -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="section-tag">Step 2 · One-time Google Setting</div>
+          <h2>Turn On the Apps Script API</h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" aria-label="Open Apps Script user settings">
+          <div class="step-body">Open <a href="https://script.google.com/home/usersettings" target="_blank" rel="noreferrer">script.google.com/home/usersettings</a>.</div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Turn Google Apps Script API on">
+          <div class="step-body">Turn <strong>Google Apps Script API</strong> to <strong>ON</strong>.</div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 3. Script & Deployment IDs -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="section-tag">Step 3 · Copy Your Script IDs</div>
+          <h2>Get <code>GAS_SCRIPT_ID</code> &amp; <code>GAS_DEPLOYMENT_ID</code></h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" aria-label="Open script project">
+          <div class="step-body">Open your project at <a href="https://script.google.com" target="_blank" rel="noreferrer">script.google.com</a>.</div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Copy Script ID">
+          <div class="step-body">Click <strong>Project Settings</strong> (gear icon) &rarr; copy <strong>Script ID</strong> &rarr; this is your <code>GAS_SCRIPT_ID</code>.</div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Copy Deployment ID">
+          <div class="step-body"><em>(Optional — keeps the same <code>/exec</code> URL)</em> Click <strong>Deploy &rarr; Manage deployments</strong> &rarr; select your Web App &rarr; copy <strong>Deployment ID</strong> &rarr; this is your <code>GAS_DEPLOYMENT_ID</code>.</div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. Cloud Shell CLASPRC_JSON -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="section-tag">Step 4 · Google Cloud Shell</div>
+          <h2>Get <code>CLASPRC_JSON</code></h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <input type="checkbox" aria-label="Open Google Cloud Shell">
+          <div class="step-body">Open <a href="https://shell.cloud.google.com" target="_blank" rel="noreferrer">shell.cloud.google.com</a> and wait for the terminal prompt.</div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Run clasp login">
+          <div class="step-body">
+            Run this command <em>(press <code>y</code> if asked to install)</em>:
+            <div class="cmd-row">
+              <code id="cmd-login">npx @google/clasp login</code>
+              <button type="button" class="copy-mini" data-copy-target="cmd-login">Copy</button>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Open login URL">
+          <div class="step-body">Open the <code>https://accounts.google.com/...</code> link shown in the terminal &rarr; sign in &rarr; click <strong>Allow</strong>.</div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Copy failed localhost URL">
+          <div class="step-body">Your browser will land on a broken <code>http://localhost:...</code> page. This is normal — <strong>copy the entire URL</strong> from the browser address bar.</div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Run curl in second tab">
+          <div class="step-body">
+            Click <strong>+</strong> in Cloud Shell to open a <strong>second terminal tab</strong> <em>(keep tab 1 open)</em>, replace the placeholder, and run with <strong>double quotes</strong>:
+            <div class="cmd-row">
+              <code id="cmd-curl">curl "PASTE_FULL_LOCALHOST_URL_HERE"</code>
+              <button type="button" class="copy-mini" data-copy-target="cmd-curl">Copy</button>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Verify login in tab 1">
+          <div class="step-body">Switch back to <strong>tab 1</strong> and confirm it says <code>You are logged in as ...</code>.</div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Print clasprc.json">
+          <div class="step-body">
+            Print the credentials file <em>(include <code>cat </code> at the front)</em> and copy the entire <code>{ ... }</code> JSON output — this is your <code>CLASPRC_JSON</code>:
+            <div class="cmd-row">
+              <code id="cmd-cat">cat ~/.clasprc.json</code>
+              <button type="button" class="copy-mini" data-copy-target="cmd-cat">Copy</button>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Clean up clasprc.json">
+          <div class="step-body">
+            <em>(Optional)</em> Delete the file from Cloud Shell once copied:
+            <div class="cmd-row">
+              <code id="cmd-rm">rm ~/.clasprc.json</code>
+              <button type="button" class="copy-mini" data-copy-target="cmd-rm">Copy</button>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 5. Add Secrets -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="section-tag">Step 5 · Finish Setup</div>
+          <h2>Add the 3 Secrets</h2>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Secret Name</th>
+            <th>Value to Paste</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>GAS_SCRIPT_ID</code></td>
+            <td>Script ID from Step 3</td>
+          </tr>
+          <tr>
+            <td><code>GAS_DEPLOYMENT_ID</code></td>
+            <td>Deployment ID from Step 3 <em>(optional)</em></td>
+          </tr>
+          <tr>
+            <td><code>CLASPRC_JSON</code></td>
+            <td>Full <code>{ ... }</code> JSON from Step 4</td>
+          </tr>
+        </tbody>
+      </table>
+      <ol class="steps" style="margin-top: 16px;">
+        <li class="step">
+          <input type="checkbox" aria-label="Add secrets in AI Studio">
+          <div class="step-body"><strong>AI Studio:</strong> Open the <strong>Secrets</strong> panel &rarr; paste all 3 secrets &rarr; save.</div>
+        </li>
+        <li class="step">
+          <input type="checkbox" aria-label="Add secrets in GitHub">
+          <div class="step-body"><strong>GitHub:</strong> Open your repo &rarr; <strong>Settings &rarr; Secrets and variables &rarr; Actions &rarr; New repository secret</strong> &rarr; add the same 3 secrets.</div>
+        </li>
+      </ol>
+      <div class="note">
+        <strong>Security:</strong> Keep <code>CLASPRC_JSON</code> private — never paste it into chats or commit it to your repository.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var el = document.getElementById(btn.getAttribute('data-copy-target'));
+        if (!el) return;
+        var text = el.textContent || '';
+        var original = btn.textContent;
+        var done = function () {
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = original; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+    });
+
+    document.getElementById('download-btn').addEventListener('click', function () {
+      var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'google-apps-script-sync-guide.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+  </script>
+</body>
+</html>

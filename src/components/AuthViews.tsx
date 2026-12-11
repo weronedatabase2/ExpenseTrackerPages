@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, CloudUpload, Moon, Sun, Wallet, Split, PieChart } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Moon, Sun, Wallet, Split, PieChart } from 'lucide-react';
 import { apiCall, setSessionToken } from '../lib/api';
 import type { User } from '../types';
 import { inputCls, labelCls, primaryBtnCls, useToast } from './UI';
@@ -151,14 +151,6 @@ export function AuthViews({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => onNavigate('#/sync')}
-            className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-          >
-            <CloudUpload className="w-3.5 h-3.5" />
-            Apps Script Sync
-          </button>
-          <button
-            type="button"
             onClick={onToggleDark}
             aria-label="Toggle color theme"
             className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors"
@@ -214,10 +206,10 @@ export function AuthViews({
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Instant reports &amp; Apps Script sync
+                  Instant monthly reports &amp; CSV exports
                 </h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                  Inspect monthly cashflow trends, export filtered CSVs, and auto-deploy backend script changes straight to Google Apps Script.
+                  Inspect category breakdowns, 6-month cashflow trends, member ledgers, and filtered CSV exports in one click.
                 </p>
               </div>
             </div>

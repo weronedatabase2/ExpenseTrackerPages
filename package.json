@@ -8,7 +8,8 @@
     "dev": "tsx server.ts",
     "start": "NODE_ENV=production node --import tsx server.ts",
     "build": "vite build",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "deploy:gas": "tsx scripts/deploy-gas.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -18,7 +19,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "express": "^5.3.0",
-    "firebase": "^13.5.0",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
