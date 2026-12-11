@@ -195,6 +195,34 @@ Groups.leaveGroup_ = function (payload, user) {
   });
 };
 
+Groups.deleteGroup_ = function (payload, user) {
+  var groupId = requireString_(payload.groupId, 'groupId');
+  Groups.assertMember_(groupId, user.userId);
+  var group = Groups.groupOf_(groupId);
+  if (!group) throw apiError_('NOT_FOUND', 'Group not found.');
+  if (String(group.ownerId) !== String(user.userId)) {
+    throw apiError_('FORBIDDEN', 'Only the group owner can delete this group.');
+  }
+  return withLock_(function () {
+    var byGroup = function (row) { return String(row.groupId) === String(groupId); };
+    deleteWhere_('ExpenseSplits', byGroup);
+    deleteWhere_('Comments', byGroup);
+    deleteWhere_('Expenses', byGroup);
+    deleteWhere_('Payments', byGroup);
+    deleteWhere_('Activity', byGroup);
+    deleteWhere_('Wallets', byGroup);
+    deleteWhere_('Budgets', byGroup);
+    deleteWhere_('Recurring', byGroup);
+    deleteWhere_('Categories', function (c) {
+      return String(c.scope) === 'group' && String(c.groupId) === String(groupId);
+    });
+    deleteWhere_('GroupMembers', byGroup);
+    delete_('Groups', groupId);
+    deleteWhere_('Meta', function (m) { return String(m.key) === 'v:' + groupId; });
+    return { ok: true };
+  });
+};
+
 Groups.removeMember_ = function (payload, user) {
   var groupId = requireString_(payload.groupId, 'groupId');
   var targetUserId = requireString_(payload.userId, 'userId');
@@ -207,8 +235,8 @@ Groups.removeMember_ = function (payload, user) {
   if (!isOwner && !isSelf) {
     throw apiError_('FORBIDDEN', 'Only the group owner can remove other members.');
   }
-  if (String(targetUserId) === String(group.ownerId) && !isSelf) {
-    throw apiError_('FORBIDDEN', 'The group owner cannot be removed. Transfer ownership first.');
+  if (String(targetUserId) === String(group.ownerId)) {
+    throw apiError_('FORBIDDEN', 'The group owner cannot be removed. Transfer ownership or delete the group instead.');
   }
 
   return withLock_(function () {

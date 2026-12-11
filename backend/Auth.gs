@@ -212,7 +212,7 @@ Auth.requestPasswordReset_ = function (payload) {
   return withLock_(function () {
     var user = Auth.findUserByEmail_(email);
     // Always return the same response — do not reveal whether the email exists.
-    if (!user) return { ok: true, sent: false };
+    if (!user) return { ok: true };
 
     var token = Utilities.getUuid().replace(/-/g, '');
     var expires = new Date(Date.now() + RESET_TTL_MINUTES * 60 * 1000).toISOString();
@@ -224,7 +224,7 @@ Auth.requestPasswordReset_ = function (payload) {
       used: ''
     });
     Mailer.sendPasswordReset_(email, user.name, token, Auth.frontendUrl_());
-    return { ok: true, sent: true };
+    return { ok: true };
   });
 };
 

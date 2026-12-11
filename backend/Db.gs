@@ -199,26 +199,20 @@ function delete_(name, idValue) {
   return false;
 }
 
-/** Delete all rows matching predicate (used for group deletion cascades). */
+/** Delete all rows matching predicate (used for group deletion cascades and composite-key tables). */
 function deleteWhere_(name, predicate) {
-  var idCol = idField_(name);
   var sheet = getSheet_(name);
   var rows = table_(name);
-  var idsToDelete = [];
+  var rowIndices = [];
   for (var i = 0; i < rows.length; i++) {
-    if (predicate(rows[i])) idsToDelete.push(String(rows[i][idCol]));
+    if (predicate(rows[i])) rowIndices.push(i);
   }
-  // Delete from bottom up so row indexes stay valid.
-  var idxMap = {};
-  for (var j = 0; j < rows.length; j++) {
-    idxMap[String(rows[j][idCol])] = j;
+  // Delete from bottom up so sheet row indexes stay valid.
+  for (var k = rowIndices.length - 1; k >= 0; k--) {
+    sheet.deleteRow(rowIndices[k] + 2);
   }
-  idsToDelete.sort(function (a, b) { return idxMap[b] - idxMap[a]; });
-  for (var k = 0; k < idsToDelete.length; k++) {
-    sheet.deleteRow(idxMap[idsToDelete[k]] + 2);
-  }
-  if (idsToDelete.length) invalidateTable_(name);
-  return idsToDelete.length;
+  if (rowIndices.length) invalidateTable_(name);
+  return rowIndices.length;
 }
 
 /* ------------------------------------------------------------------ */

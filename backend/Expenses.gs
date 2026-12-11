@@ -121,15 +121,46 @@ Expenses.deleteCategory_ = function (payload, user) {
 /* ------------------------------------------------------------------ */
 
 /** Resolve/validate a category reference (optional; falls back to blank). */
-function resolveCategoryId_(payload, user) {
+function resolveCategoryId_(payload, user, groupId) {
   if (!payload.categoryId) return '';
   var id = String(payload.categoryId);
+  var gid = groupId ? String(groupId) : (payload.groupId ? String(payload.groupId) : '');
   var cats = query_('Categories', function (c) {
     return String(c.categoryId) === id &&
       (c.scope === 'global' ||
-        (c.scope === 'user' && String(c.ownerId) === String(user.userId)));
+        (c.scope === 'user' && String(c.ownerId) === String(user.userId)) ||
+        (c.scope === 'group' && gid && String(c.groupId) === gid));
   });
   return cats.length ? id : '';
+}
+
+/**
+ * Normalise exact-split amounts when the expense uses a non-1 fxRate:
+ * if participants sum to the original amount, convert each to base currency.
+ */
+function normaliseExactSplits_(amount, baseAmount, fxRate, splitMode, splits) {
+  if (splitMode !== 'exact' || !fxRate || Math.abs(fxRate - 1) < 1e-9) return splits;
+  var origSum = 0;
+  for (var i = 0; i < splits.length; i++) {
+    origSum = round2_(origSum + (Number(splits[i].amount) || 0));
+  }
+  // If caller already sent base-currency exact amounts, keep them as-is.
+  if (Math.abs(origSum - baseAmount) <= 0.011 && Math.abs(origSum - amount) > 0.011) {
+    return splits;
+  }
+  if (Math.abs(origSum - amount) <= 0.011) {
+    var converted = splits.map(function (p) {
+      return { userId: p.userId, amount: round2_((Number(p.amount) || 0) * fxRate) };
+    });
+    var convSum = 0;
+    for (var j = 0; j < converted.length; j++) convSum = round2_(convSum + converted[j].amount);
+    var diff = round2_(baseAmount - convSum);
+    if (diff !== 0 && converted.length) {
+      converted[0].amount = round2_(converted[0].amount + diff);
+    }
+    return converted;
+  }
+  return splits;
 }
 
 /**
@@ -163,7 +194,8 @@ function createExpenseRecord_(groupId, actor, data) {
 
   var splitRows = [];
   if (type === 'expense') {
-    splitRows = Money.computeSplits_(baseAmount, data.splitMode, data.splits);
+    var normSplits = normaliseExactSplits_(amount, baseAmount, fxRate, data.splitMode, data.splits);
+    splitRows = Money.computeSplits_(baseAmount, data.splitMode, normSplits);
     for (var i = 0; i < splitRows.length; i++) {
       insert_('ExpenseSplits', {
         expenseId: expense.expenseId,
@@ -205,7 +237,7 @@ Expenses.addExpense_ = function (payload, user) {
       amount: amount,
       currency: currency,
       fxRate: fxRate,
-      categoryId: resolveCategoryId_(payload, user),
+      categoryId: resolveCategoryId_(payload, user, groupId),
       walletId: payload.walletId ? String(payload.walletId) : '',
       note: requireStringSafe_(payload.note, 500),
       date: requireDate_(payload.date, 'Date'),
@@ -269,6 +301,11 @@ Expenses.updateExpense_ = function (payload, user) {
 
     var patch = {};
 
+    if (payload.type !== undefined) {
+      var nextType = String(payload.type).toLowerCase();
+      if (EXPENSE_TYPES.indexOf(nextType) === -1) throw apiError_('VALIDATION', 'Unknown expense type.');
+      patch.type = nextType;
+    }
     if (payload.amount !== undefined) {
       patch.amount = round2_(requireNumber_(payload.amount, 'Amount', 0.01, 1e12));
     }
@@ -277,9 +314,20 @@ Expenses.updateExpense_ = function (payload, user) {
       patch.fxRate = requireNumber_(payload.fxRate, 'Exchange rate', 0.000001, 1e9);
     }
     if (payload.categoryId !== undefined) {
-      patch.categoryId = resolveCategoryId_({ categoryId: payload.categoryId }, user);
+      patch.categoryId = resolveCategoryId_({ categoryId: payload.categoryId }, user, groupId);
     }
     if (payload.walletId !== undefined) patch.walletId = String(payload.walletId || '');
+    if (payload.fromWalletId !== undefined) patch.walletId = String(payload.fromWalletId || '');
+    if (payload.toWalletId !== undefined) {
+      var fromWid = patch.walletId || String(expense.walletId || '');
+      if (fromWid && String(payload.toWalletId) === fromWid) {
+        throw apiError_('VALIDATION', 'Choose two different wallets.');
+      }
+      var prevExtra = expense.extra ? safeJsonParse_(expense.extra) : {};
+      prevExtra = prevExtra || {};
+      prevExtra.toWalletId = String(payload.toWalletId);
+      patch.extra = JSON.stringify(prevExtra);
+    }
     if (payload.note !== undefined) patch.note = requireStringSafe_(payload.note, 500);
     if (payload.date !== undefined) patch.date = requireDate_(payload.date, 'Date');
     if (payload.payerId !== undefined) {
@@ -289,21 +337,28 @@ Expenses.updateExpense_ = function (payload, user) {
     }
 
     var current = query_('Expenses', function (e) { return String(e.expenseId) === expenseId; })[0];
+    var effectiveType = patch.type || String(current.type);
     var amount = patch.amount !== undefined ? patch.amount : round2_(current.amount);
     var fxRate = patch.fxRate !== undefined ? patch.fxRate : (Number(current.fxRate) || 1);
     patch.baseAmount = round2_(amount * fxRate);
 
+    if (effectiveType !== 'expense') {
+      patch.splitMode = '';
+    }
+
     if (Object.keys(patch).length) update_('Expenses', expenseId, patch);
 
-    // Recompute splits whenever this is an expense type.
-    if (String(current.type) === 'expense') {
-      var splitMode = payload.splitMode !== undefined ? String(payload.splitMode) : String(current.splitMode);
+    // Recompute splits whenever this is an expense type; remove splits if switched away.
+    if (effectiveType === 'expense') {
+      var splitMode = payload.splitMode !== undefined ? String(payload.splitMode) : String(current.splitMode || 'equal');
       if (SPLIT_MODES.indexOf(splitMode) === -1) splitMode = 'equal';
       var participants = Array.isArray(payload.participants) ? payload.participants : null;
       if (!participants) {
-        // Keep existing participant set, re-derive amounts.
         participants = query_('ExpenseSplits', function (s) { return String(s.expenseId) === expenseId; })
-          .map(function (s) { return { userId: s.userId }; });
+          .map(function (s) { return { userId: s.userId, amount: Number(s.amountOwed) }; });
+        if (!participants.length) {
+          participants = Groups.membersOf_(groupId).map(function (m) { return { userId: m.userId }; });
+        }
       }
       var clean = [];
       for (var i = 0; i < participants.length; i++) {
@@ -314,7 +369,8 @@ Expenses.updateExpense_ = function (payload, user) {
         }
         clean.push({ userId: String(p.userId), amount: p.amount, percent: p.percent, shares: p.shares });
       }
-      var splitRows = Money.computeSplits_(patch.baseAmount, splitMode, clean);
+      var normSplits = normaliseExactSplits_(amount, patch.baseAmount, fxRate, splitMode, clean);
+      var splitRows = Money.computeSplits_(patch.baseAmount, splitMode, normSplits);
       update_('Expenses', expenseId, { splitMode: splitMode });
       deleteWhere_('ExpenseSplits', function (s) { return String(s.expenseId) === expenseId; });
       for (var j = 0; j < splitRows.length; j++) {
@@ -323,6 +379,8 @@ Expenses.updateExpense_ = function (payload, user) {
           userId: splitRows[j].userId, amountOwed: splitRows[j].amountOwed
         });
       }
+    } else {
+      deleteWhere_('ExpenseSplits', function (s) { return String(s.expenseId) === expenseId; });
     }
 
     logActivity_(groupId, user.userId, 'expense.updated', { expenseId: expenseId });
@@ -469,6 +527,9 @@ Expenses.recordPayment_ = function (payload, user) {
 
   var amount = requireNumber_(payload.amount, 'Amount', 0.01, 1e12);
   var currency = requireCurrency_(payload.currency || group.currency, 'Currency');
+  var fxRate = (payload.fxRate !== undefined && payload.fxRate !== null && payload.fxRate !== '')
+    ? requireNumber_(payload.fxRate, 'Exchange rate', 0.000001, 1e9)
+    : 1;
 
   return withLock_(function () {
     Groups.assertMember_(groupId, user.userId);
@@ -478,7 +539,7 @@ Expenses.recordPayment_ = function (payload, user) {
       toUserId: toUserId,
       amount: round2_(amount),
       currency: currency,
-      baseAmount: round2_(amount),
+      baseAmount: round2_(amount * fxRate),
       note: requireStringSafe_(payload.note, 300),
       date: requireDate_(payload.date, 'Date'),
       createdAt: nowIso_(),

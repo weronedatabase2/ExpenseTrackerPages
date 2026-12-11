@@ -32,15 +32,15 @@ Wallets.computeWallets_ = function (groupId) {
     var balance = Number(w.openingBalance) || 0;
     for (var i = 0; i < expenses.length; i++) {
       var e = expenses[i];
-      if (String(e.walletId) !== String(w.walletId)) continue;
       var amt = Number(e.baseAmount) || 0;
-      if (e.type === 'income') balance += amt;
-      else if (e.type === 'expense') balance -= amt;
-      else if (e.type === 'transfer') {
-        // extra.toWalletId identifies the destination wallet.
+      if (e.type === 'transfer') {
         var extra = e.extra ? safeJsonParse_(e.extra) : null;
+        if (String(e.walletId) === String(w.walletId)) balance -= amt;
         if (extra && String(extra.toWalletId) === String(w.walletId)) balance += amt;
-        else balance -= amt;
+      } else {
+        if (String(e.walletId) !== String(w.walletId)) continue;
+        if (e.type === 'income') balance += amt;
+        else if (e.type === 'expense') balance -= amt;
       }
     }
     return {
@@ -86,6 +86,7 @@ Wallets.updateWallet_ = function (payload, user) {
   var patch = {};
   if (payload.name !== undefined) patch.name = requireString_(payload.name, 'Wallet name', 60);
   if (payload.type !== undefined && WALLET_TYPES.indexOf(String(payload.type)) !== -1) patch.type = String(payload.type);
+  if (payload.currency !== undefined) patch.currency = requireCurrency_(payload.currency, 'Currency');
   if (payload.openingBalance !== undefined && payload.openingBalance !== null && payload.openingBalance !== '') {
     var ob = Number(payload.openingBalance);
     if (!isFinite(ob)) throw apiError_('VALIDATION', 'Opening balance must be a number.');
@@ -114,7 +115,14 @@ Wallets.deleteWallet_ = function (payload, user) {
   var wallet = Wallets.findWallet_(walletId, user);
   return withLock_(function () {
     Groups.assertMember_(wallet.groupId, user.userId);
-    var used = query_('Expenses', function (e) { return String(e.walletId) === String(walletId); });
+    var used = query_('Expenses', function (e) {
+      if (String(e.walletId) === String(walletId)) return true;
+      if (e.type === 'transfer' && e.extra) {
+        var extra = safeJsonParse_(e.extra);
+        if (extra && String(extra.toWalletId) === String(walletId)) return true;
+      }
+      return false;
+    });
     if (used.length) {
       throw apiError_('CONFLICT', 'This wallet has ' + used.length + ' transaction(s). Archive it instead of deleting.');
     }
@@ -185,7 +193,7 @@ Wallets.listBudgets_ = function (payload, user) {
   return rows.map(function (b) {
     var spent = 0;
     for (var i = 0; i < expenses.length; i++) {
-      if (String(b.categoryId) === String(expenses[i].categoryId)) {
+      if (!b.categoryId || String(b.categoryId) === String(expenses[i].categoryId)) {
         spent += Number(expenses[i].baseAmount) || 0;
       }
     }

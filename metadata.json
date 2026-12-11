@@ -1,0 +1,5 @@
+{
+  "name": "SplitSpend",
+  "description": "SplitSpend — a hybrid of Spendee and Splitwise: shared budgets, wallets and bill splitting backed by Google Sheets.",
+  "requestFramePermissions": []
+}

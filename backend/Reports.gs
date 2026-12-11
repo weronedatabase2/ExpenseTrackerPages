@@ -66,8 +66,12 @@ Reports.groupSummary_ = function (payload, user) {
     if (String(incomes[ii].date).slice(0, 7) === month) monthIncome += Number(incomes[ii].baseAmount) || 0;
   }
 
-  /* Enrich category names from the Categories table */
-  var allCats = query_('Categories', function (c) { return c.scope === 'global'; });
+  /* Enrich category names from global, user, and group categories */
+  var allCats = query_('Categories', function (c) {
+    return c.scope === 'global' ||
+      (c.scope === 'group' && String(c.groupId) === groupId) ||
+      (c.scope === 'user' && String(c.ownerId) === String(user.userId));
+  });
   for (var cid in byCategory) {
     if (!byCategory.hasOwnProperty(cid)) continue;
     var match = null;
@@ -102,8 +106,19 @@ Reports.groupSummary_ = function (payload, user) {
   var nets = {};
   for (var ni = 0; ni < members.length; ni++) {
     var memberId = String(members[ni].userId);
-    var mm = byMember[memberId] || { paid: 0, share: 0 };
+    if (!byMember[memberId]) byMember[memberId] = { paid: 0, share: 0 };
+    var mm = byMember[memberId];
     nets[memberId] = round2_(mm.paid - mm.share);
+  }
+  for (var extraUid in byMember) {
+    if (!byMember.hasOwnProperty(extraUid)) continue;
+    if (nets[extraUid] === undefined) {
+      nets[extraUid] = round2_(byMember[extraUid].paid - byMember[extraUid].share);
+      if (!memberNames[extraUid]) {
+        var former = Auth.findUserById_(extraUid);
+        memberNames[extraUid] = former ? String(former.name) : '(removed)';
+      }
+    }
   }
   var settlements = Money.simplifyDebts_(nets).map(function (s) {
     return {
@@ -179,8 +194,19 @@ Reports.csvExport_ = function (payload, user) {
   });
   expenses.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
 
-  var splits = query_('ExpenseSplits', function (s) { return String(s.groupId) === groupId; });
-  var payments = query_('Payments', function (p) { return String(p.groupId) === groupId; });
+  var expenseIdMap = {};
+  for (var exi = 0; exi < expenses.length; exi++) expenseIdMap[String(expenses[exi].expenseId)] = expenses[exi];
+
+  var splits = query_('ExpenseSplits', function (s) {
+    if (String(s.groupId) !== groupId) return false;
+    if (month && !expenseIdMap[String(s.expenseId)]) return false;
+    return true;
+  });
+  var payments = query_('Payments', function (p) {
+    if (String(p.groupId) !== groupId) return false;
+    if (month && String(p.date).slice(0, 7) !== month) return false;
+    return true;
+  });
 
   var memberNames = {};
   var members = Groups.membersOf_(groupId);
@@ -189,7 +215,11 @@ Reports.csvExport_ = function (payload, user) {
     memberNames[String(members[mi].userId)] = u ? String(u.name) : '(removed)';
   }
   var catNames = {};
-  var cats = query_('Categories', function (c) { return c.scope === 'global'; });
+  var cats = query_('Categories', function (c) {
+    return c.scope === 'global' ||
+      (c.scope === 'group' && String(c.groupId) === groupId) ||
+      (c.scope === 'user' && String(c.ownerId) === String(user.userId));
+  });
   for (var ci = 0; ci < cats.length; ci++) catNames[String(cats[ci].categoryId)] = String(cats[ci].name);
 
   function nameOf(id) { return memberNames[String(id)] || ''; }
