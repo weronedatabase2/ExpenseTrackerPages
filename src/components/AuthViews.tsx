@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Moon, Sun, Wallet, Split, PieChart } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Wallet, Split, PieChart } from 'lucide-react';
 import { apiCall, setSessionToken } from '../lib/api';
 import type { User } from '../types';
 import { inputCls, labelCls, primaryBtnCls, useToast } from './UI';
@@ -9,7 +9,6 @@ export type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 interface AuthViewsProps {
   mode: AuthMode;
   resetToken?: string;
-  dark: boolean;
   onToggleDark: () => void;
   onNavigate: (hash: string) => void;
   onAuthed: (user: User) => void;
@@ -18,7 +17,6 @@ interface AuthViewsProps {
 export function AuthViews({
   mode,
   resetToken = '',
-  dark,
   onToggleDark,
   onNavigate,
   onAuthed,
@@ -143,9 +141,9 @@ export function AuthViews({
           : 'Track group wallets, split multi-currency bills, and settle up cleanly.';
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#f7f8fa] dark:bg-[#0b0f17]">
-      <header className="h-14 px-5 sm:px-8 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#111827]">
-        <span className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
+    <div className="min-h-dvh flex flex-col bg-[#eef2f6] dark:bg-black">
+      <header className="h-14 px-5 sm:px-8 flex items-center justify-between border-b border-slate-300/90 dark:border-neutral-800 bg-white dark:bg-[#0d0d0d]">
+        <span className="font-display text-lg font-extrabold tracking-tight text-slate-950 dark:text-white whitespace-nowrap shrink-0">
           SplitSpend
         </span>
         <div className="flex items-center gap-3">
@@ -153,9 +151,10 @@ export function AuthViews({
             type="button"
             onClick={onToggleDark}
             aria-label="Toggle color theme"
-            className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors"
+            title="Toggle light/dark mode"
+            className="p-1 text-xl leading-none bg-transparent border-0 cursor-pointer select-none hover:opacity-80 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
           >
-            {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            🌗
           </button>
         </div>
       </header>
@@ -163,52 +162,52 @@ export function AuthViews({
       <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-6xl w-full mx-auto px-5 sm:px-8 py-8 lg:py-16 gap-10 lg:gap-14 items-center">
         {/* Left editorial overview (desktop) */}
         <section className="hidden lg:flex lg:col-span-6 flex-col justify-center pr-6">
-          <p className="text-xs font-semibold tracking-wide text-emerald-700 dark:text-emerald-400 mb-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-3">
             Shared Budgets · Wallets · Bill Splitting
           </p>
-          <h1 className="font-display text-4xl xl:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+          <h1 className="font-display text-4xl xl:text-[42px] font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.12]">
             Shared money clarity, backed by your own Google Sheet.
           </h1>
-          <p className="mt-4 text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+          <p className="mt-4 text-base text-slate-700 dark:text-neutral-300 leading-relaxed max-w-xl">
             SplitSpend combines Spendee-style wallets and monthly budgets with Splitwise-style multi-currency splits and automatic debt simplification.
           </p>
 
-          <div className="mt-10 space-y-6 border-t border-slate-200 dark:border-slate-800 pt-8">
+          <div className="mt-10 space-y-6 border-t border-slate-300 dark:border-neutral-800 pt-8">
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-300/80 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
                 <Split className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-sm font-bold text-slate-950 dark:text-white">
                   Flexible splits &amp; debt simplification
                 </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-sm text-slate-600 dark:text-neutral-300 mt-0.5">
                   Split by equal shares, exact amounts, percentages, or weights in 36 currencies with live FX rates.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#171717] border border-slate-300 dark:border-neutral-700 text-slate-800 dark:text-neutral-200 flex items-center justify-center shrink-0">
                 <Wallet className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-sm font-bold text-slate-950 dark:text-white">
                   Group wallets, transfers &amp; budgets
                 </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-sm text-slate-600 dark:text-neutral-300 mt-0.5">
                   Track cash, cards, and bank accounts alongside overall and per-category monthly spending limits.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#171717] border border-slate-300 dark:border-neutral-700 text-slate-800 dark:text-neutral-200 flex items-center justify-center shrink-0">
                 <PieChart className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-sm font-bold text-slate-950 dark:text-white">
                   Instant monthly reports &amp; CSV exports
                 </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-sm text-slate-600 dark:text-neutral-300 mt-0.5">
                   Inspect category breakdowns, 6-month cashflow trends, member ledgers, and filtered CSV exports in one click.
                 </p>
               </div>
@@ -218,11 +217,11 @@ export function AuthViews({
 
         {/* Right Auth Card */}
         <section className="lg:col-span-6 w-full max-w-md mx-auto">
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300 dark:border-neutral-800 rounded-2xl p-6 sm:p-8 shadow-md">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
               {heading}
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-neutral-300 mt-1.5 leading-relaxed">
               {subheading}
             </p>
 
@@ -243,13 +242,13 @@ export function AuthViews({
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="li-password" className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                    <label htmlFor="li-password" className="text-[13px] font-semibold text-slate-800 dark:text-neutral-200">
                       Password
                     </label>
                     <button
                       type="button"
                       onClick={() => resetFormState('#/forgot')}
-                      className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+                      className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
                     >
                       Forgot password?
                     </button>
@@ -269,7 +268,7 @@ export function AuthViews({
                   {busy ? 'Signing in…' : 'Sign in'}
                   {!busy && <ArrowRight className="w-4 h-4" />}
                 </button>
-                <p className="text-center text-sm text-slate-500 dark:text-slate-400 pt-2">
+                <p className="text-center text-sm text-slate-500 dark:text-neutral-400 pt-2">
                   New to SplitSpend?{' '}
                   <button
                     type="button"
@@ -340,7 +339,7 @@ export function AuthViews({
                 <button type="submit" disabled={busy} className={`${primaryBtnCls} w-full`}>
                   {busy ? 'Creating account…' : 'Create account'}
                 </button>
-                <p className="text-center text-sm text-slate-500 dark:text-slate-400 pt-2">
+                <p className="text-center text-sm text-slate-500 dark:text-neutral-400 pt-2">
                   Already have an account?{' '}
                   <button
                     type="button"
@@ -361,7 +360,7 @@ export function AuthViews({
                       <CheckCircle2 className="w-6 h-6" />
                     </div>
                     <h2 className="text-base font-semibold text-slate-900 dark:text-white">Check your inbox</h2>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <p className="text-sm text-slate-500 dark:text-neutral-400">
                       If an account exists for that email, a reset link is on its way and expires in 30 minutes.
                     </p>
                     <button
@@ -394,7 +393,7 @@ export function AuthViews({
                       <button
                         type="button"
                         onClick={() => resetFormState('#/login')}
-                        className="font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        className="font-medium text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white"
                       >
                         Back to sign in
                       </button>
@@ -438,7 +437,7 @@ export function AuthViews({
                   <button
                     type="button"
                     onClick={() => resetFormState('#/login')}
-                    className="font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    className="font-medium text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white"
                   >
                     Back to sign in
                   </button>
@@ -447,7 +446,7 @@ export function AuthViews({
             )}
           </div>
 
-          <p className="text-center text-xs text-slate-400 dark:text-slate-500 mt-5">
+          <p className="text-center text-xs font-medium text-slate-600 dark:text-neutral-400 mt-5">
             Accounts, expenses, and splits stay in your own Google Sheets spreadsheet.
           </p>
         </section>

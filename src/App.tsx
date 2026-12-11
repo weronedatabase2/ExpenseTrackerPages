@@ -11,8 +11,6 @@ import {
   Settings,
   User as UserIcon,
   Plus,
-  Moon,
-  Sun,
   ChevronLeft,
   MoreHorizontal,
 } from 'lucide-react';
@@ -197,7 +195,6 @@ function AppShell() {
       <AuthViews
         mode={authMode}
         resetToken={resetToken}
-        dark={dark}
         onToggleDark={() => setDark((d) => !d)}
         onNavigate={navigate}
         onAuthed={handleAuthed}
@@ -216,14 +213,14 @@ function AppShell() {
       : groups.find((g) => g.groupId === currentGroupId)?.name || 'Group';
 
   return (
-    <div className="min-h-dvh bg-[#f7f8fa] dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100 flex">
+    <div className="min-h-dvh bg-[#eef2f6] dark:bg-black text-slate-950 dark:text-neutral-50 flex">
       {/* ================= DESKTOP SIDEBAR ================= */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#111827] z-30">
-        <div className="h-14 px-5 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-300/90 dark:border-neutral-800 bg-white dark:bg-[#0d0d0d] z-30 shadow-xs">
+        <div className="h-14 px-5 flex items-center justify-between border-b border-slate-200 dark:border-neutral-800">
           <button
             type="button"
             onClick={() => navigate('#/groups')}
-            className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap"
+            className="font-display text-lg font-extrabold tracking-tight text-slate-950 dark:text-white whitespace-nowrap"
           >
             SplitSpend
           </button>
@@ -231,9 +228,10 @@ function AppShell() {
             type="button"
             onClick={() => setDark((d) => !d)}
             aria-label="Toggle color theme"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+            title="Toggle light/dark mode"
+            className="p-1 text-xl leading-none bg-transparent border-0 cursor-pointer select-none hover:opacity-80 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
           >
-            {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            🌗
           </button>
         </div>
 
@@ -243,10 +241,10 @@ function AppShell() {
             <button
               type="button"
               onClick={() => navigate('#/groups')}
-              className={`w-full min-h-[40px] px-3 rounded-xl text-sm font-medium flex items-center gap-2.5 transition-colors ${
+              className={`w-full min-h-[42px] px-3 rounded-xl text-sm flex items-center gap-2.5 transition-colors border ${
                 route.page === 'groups'
-                  ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                  ? 'bg-emerald-100/85 dark:bg-emerald-500/20 border-emerald-300 dark:border-emerald-500/40 text-emerald-950 dark:text-emerald-200 font-bold'
+                  : 'border-transparent text-slate-700 dark:text-neutral-200 font-medium hover:bg-slate-100 dark:hover:bg-[#1a1a1a]'
               }`}
             >
               <LayoutGrid className="w-4 h-4 shrink-0" />
@@ -258,7 +256,7 @@ function AppShell() {
           {inGroup && currentGroupId && (
             <div className="space-y-1">
               <div className="px-3 pb-1 flex items-center justify-between">
-                <span className="text-[11px] font-semibold tracking-wide text-slate-400 dark:text-slate-500 truncate">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 truncate">
                   {activeGroupName}
                 </span>
               </div>
@@ -271,10 +269,10 @@ function AppShell() {
                     onClick={() =>
                       navigate(`#/group/${encodeURIComponent(currentGroupId)}/${item.id}`)
                     }
-                    className={`w-full min-h-[40px] px-3 rounded-xl text-sm font-medium flex items-center gap-2.5 transition-colors ${
+                    className={`w-full min-h-[42px] px-3 rounded-xl text-sm flex items-center gap-2.5 transition-colors border ${
                       active
-                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                        ? 'bg-emerald-100/85 dark:bg-emerald-500/20 border-emerald-300 dark:border-emerald-500/40 text-emerald-950 dark:text-emerald-200 font-bold'
+                        : 'border-transparent text-slate-700 dark:text-neutral-200 font-medium hover:bg-slate-100 dark:hover:bg-[#1a1a1a]'
                     }`}
                   >
                     {item.icon}
@@ -288,7 +286,7 @@ function AppShell() {
           {/* Quick group switcher when on dashboard */}
           {!inGroup && groups.length > 0 && (
             <div className="space-y-1">
-              <div className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-slate-400 dark:text-slate-500">
+              <div className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
                 Recent groups
               </div>
               {groups.slice(0, 6).map((g) => (
@@ -298,10 +296,10 @@ function AppShell() {
                   onClick={() =>
                     navigate(`#/group/${encodeURIComponent(g.groupId)}/expenses`)
                   }
-                  className="w-full min-h-[38px] px-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 flex items-center justify-between gap-2 transition-colors"
+                  className="w-full min-h-[40px] px-3 rounded-xl text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-[#1a1a1a] flex items-center justify-between gap-2 transition-colors"
                 >
                   <span className="truncate">{g.name}</span>
-                  <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                  <span className="font-mono text-xs font-semibold text-slate-500 dark:text-neutral-400 shrink-0">
                     {g.currency}
                   </span>
                 </button>
@@ -311,22 +309,22 @@ function AppShell() {
         </nav>
 
         {/* Sidebar Footer: User Profile */}
-        <div className="p-3 border-t border-slate-200/80 dark:border-slate-800">
+        <div className="p-3 border-t border-slate-200 dark:border-neutral-800">
           <button
             type="button"
             onClick={() => navigate('#/profile')}
-            className={`w-full p-2 rounded-xl flex items-center gap-3 text-left transition-colors ${
+            className={`w-full p-2.5 rounded-xl flex items-center gap-3 text-left transition-colors border ${
               route.page === 'profile'
-                ? 'bg-emerald-50 dark:bg-emerald-950/60'
-                : 'hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                ? 'bg-emerald-100/85 dark:bg-emerald-500/20 border-emerald-300 dark:border-emerald-500/40'
+                : 'border-transparent hover:bg-slate-100 dark:hover:bg-[#1a1a1a]'
             }`}
           >
             <Avatar name={user.name} size="sm" />
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <div className="text-xs font-bold text-slate-950 dark:text-white truncate">
                 {user.name}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <div className="text-xs text-slate-600 dark:text-neutral-400 truncate">
                 {user.email}
               </div>
             </div>
@@ -337,43 +335,44 @@ function AppShell() {
       {/* ================= MAIN CONTENT AREA ================= */}
       <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
         {/* Top Bar (h-14 on desktop, 52px on mobile) */}
-        <header className="sticky top-0 z-20 h-[52px] lg:h-14 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 h-[52px] lg:h-14 px-4 sm:px-6 lg:px-8 border-b border-slate-300/90 dark:border-neutral-800 bg-white/95 dark:bg-[#0d0d0d]/95 backdrop-blur-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             {inGroup ? (
               <>
                 <button
                   type="button"
                   onClick={() => navigate('#/groups')}
-                  className="min-h-[40px] px-2 -ml-2 rounded-lg text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  className="min-h-[40px] px-2.5 -ml-2 rounded-lg text-sm font-semibold text-slate-700 dark:text-neutral-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1a1a1a] inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span className="hidden sm:inline">Groups</span>
                 </button>
-                <span className="hidden sm:inline text-slate-300 dark:text-slate-700">/</span>
-                <span className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                <span className="hidden sm:inline text-slate-400 dark:text-neutral-600">/</span>
+                <span className="font-display text-sm sm:text-base font-bold text-slate-950 dark:text-white truncate">
                   {activeGroupName}
                 </span>
               </>
             ) : (
-              <span className="font-display text-base font-extrabold tracking-tight text-slate-900 dark:text-white lg:hidden">
+              <span className="font-display text-base font-extrabold tracking-tight text-slate-950 dark:text-white lg:hidden">
                 SplitSpend
               </span>
             )}
             {!inGroup && (
-              <span className="hidden lg:inline text-sm font-medium text-slate-500 dark:text-slate-400">
+              <span className="hidden lg:inline text-sm font-semibold text-slate-700 dark:text-neutral-200">
                 {route.page === 'profile' ? 'Account & Preferences' : 'Groups'}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setDark((d) => !d)}
               aria-label="Toggle color theme"
-              className="lg:hidden min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              title="Toggle light/dark mode"
+              className="lg:hidden p-1 text-xl leading-none bg-transparent border-0 cursor-pointer select-none hover:opacity-80 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
             >
-              {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              🌗
             </button>
 
             {inGroup ? (
@@ -450,7 +449,7 @@ function AppShell() {
       {/* ================= MOBILE FIXED BOTTOM TAB BAR (60px) ================= */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[60px] bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border-t border-slate-200/90 dark:border-slate-800 px-1 flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[60px] bg-white/98 dark:bg-[#0d0d0d]/98 backdrop-blur-sm border-t-2 border-slate-300/90 dark:border-neutral-800 px-1 flex items-center justify-around shadow-lg"
       >
         {inGroup && currentGroupId ? (
           <>
@@ -470,10 +469,10 @@ function AppShell() {
                   onClick={() =>
                     navigate(`#/group/${encodeURIComponent(currentGroupId)}/${item.id}`)
                   }
-                  className={`min-w-[56px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors ${
+                  className={`min-w-[56px] min-h-[48px] px-2 flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] transition-colors ${
                     active
-                      ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
-                      : 'text-slate-500 dark:text-slate-400'
+                      ? 'bg-emerald-100/85 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 font-bold'
+                      : 'text-slate-600 dark:text-neutral-300 font-medium'
                   }`}
                 >
                   {item.icon}
@@ -484,10 +483,10 @@ function AppShell() {
             <button
               type="button"
               onClick={() => setMobileMoreOpen(true)}
-              className={`min-w-[56px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors ${
+              className={`min-w-[56px] min-h-[48px] px-2 flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] transition-colors ${
                 ['budgets', 'activity', 'members', 'settings'].includes(currentTab)
-                  ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'bg-emerald-100/85 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 font-bold'
+                  : 'text-slate-600 dark:text-neutral-300 font-medium'
               }`}
             >
               <MoreHorizontal className="w-5 h-5" />
@@ -499,10 +498,10 @@ function AppShell() {
             <button
               type="button"
               onClick={() => navigate('#/groups')}
-              className={`min-w-[80px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium ${
+              className={`min-w-[84px] min-h-[48px] px-3 flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] ${
                 route.page === 'groups'
-                  ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'bg-emerald-100/85 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 font-bold'
+                  : 'text-slate-600 dark:text-neutral-300 font-medium'
               }`}
             >
               <LayoutGrid className="w-5 h-5" />
@@ -511,10 +510,10 @@ function AppShell() {
             <button
               type="button"
               onClick={() => navigate('#/profile')}
-              className={`min-w-[80px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium ${
+              className={`min-w-[84px] min-h-[48px] px-3 flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] ${
                 route.page === 'profile'
-                  ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'bg-emerald-100/85 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 font-bold'
+                  : 'text-slate-600 dark:text-neutral-300 font-medium'
               }`}
             >
               <UserIcon className="w-5 h-5" />
@@ -547,10 +546,10 @@ function AppShell() {
                   setMobileMoreOpen(false);
                   navigate(`#/group/${encodeURIComponent(currentGroupId)}/${item.id}`);
                 }}
-                className={`w-full min-h-[48px] px-4 rounded-xl flex items-center gap-3 text-sm font-medium ${
+                className={`w-full min-h-[48px] px-4 rounded-xl flex items-center gap-3 text-sm border ${
                   currentTab === item.id
-                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold'
-                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-emerald-100/85 dark:bg-emerald-500/20 border-emerald-300 dark:border-emerald-500/40 text-emerald-950 dark:text-emerald-200 font-bold'
+                    : 'border-transparent text-slate-800 dark:text-neutral-100 font-medium hover:bg-slate-100 dark:hover:bg-[#1a1a1a]'
                 }`}
               >
                 {item.icon}
@@ -558,7 +557,7 @@ function AppShell() {
               </button>
             ))}
 
-          <div className="my-3 border-t border-slate-200 dark:border-slate-800" />
+          <div className="my-3 border-t border-slate-200 dark:border-neutral-800" />
 
           <button
             type="button"
@@ -566,7 +565,7 @@ function AppShell() {
               setMobileMoreOpen(false);
               navigate('#/groups');
             }}
-            className="w-full min-h-[48px] px-4 rounded-xl flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="w-full min-h-[48px] px-4 rounded-xl flex items-center gap-3 text-sm font-medium text-slate-800 dark:text-neutral-100 hover:bg-slate-100 dark:hover:bg-[#1a1a1a]"
           >
             <LayoutGrid className="w-5 h-5" />
             All groups
@@ -577,7 +576,7 @@ function AppShell() {
               setMobileMoreOpen(false);
               navigate('#/profile');
             }}
-            className="w-full min-h-[48px] px-4 rounded-xl flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="w-full min-h-[48px] px-4 rounded-xl flex items-center gap-3 text-sm font-medium text-slate-800 dark:text-neutral-100 hover:bg-slate-100 dark:hover:bg-[#1a1a1a]"
           >
             <UserIcon className="w-5 h-5" />
             Profile &amp; preferences

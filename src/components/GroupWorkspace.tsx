@@ -809,7 +809,7 @@ export function GroupWorkspace({
 
   if (loading && !groupDetail) {
     return (
-      <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden">
+      <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
         <SkeletonList rows={6} />
       </div>
     );
@@ -817,7 +817,7 @@ export function GroupWorkspace({
 
   if (error && !groupDetail) {
     return (
-      <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl">
+      <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs">
         <EmptyState
           icon={<RefreshCw className="w-5 h-5" />}
           title="Could not load this group"
@@ -844,7 +844,7 @@ export function GroupWorkspace({
       {/* Group Workspace Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-neutral-300">
             <span className="capitalize">{groupDetail.group.type}</span>
             <span>·</span>
             <span className="font-mono">{cur}</span>
@@ -854,7 +854,7 @@ export function GroupWorkspace({
               {groupDetail.members.length === 1 ? 'member' : 'members'}
             </span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white truncate mt-0.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white truncate mt-0.5">
             {groupDetail.group.name}
           </h1>
         </div>
@@ -863,7 +863,7 @@ export function GroupWorkspace({
             type="button"
             onClick={() => void loadAll({ silent: true })}
             aria-label="Refresh group data"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border-[1.5px] border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#171717] text-slate-800 dark:text-neutral-100 hover:bg-slate-100 dark:hover:bg-[#242424] shadow-2xs transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -920,16 +920,16 @@ export function GroupWorkspace({
         <div className="space-y-5">
           {/* Compact KPI summary strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-4 shadow-xs">
+              <div className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
                 {filterMonth ? `Spent (${formatMonthLabel(filterMonth)})` : 'Total spent'}
               </div>
-              <div className="font-mono tabular-nums text-xl font-bold text-slate-900 dark:text-white mt-1">
+              <div className="font-mono tabular-nums text-xl font-bold text-slate-950 dark:text-white mt-1">
                 {formatMoney(filteredTotals.spent, cur)}
               </div>
             </div>
-            <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-4 shadow-xs">
+              <div className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
                 Income logged
               </div>
               <div className="font-mono tabular-nums text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">
@@ -943,9 +943,9 @@ export function GroupWorkspace({
               onKeyDown={(ev) => {
                 if (ev.key === 'Enter' || ev.key === ' ') onChangeTab('settle');
               }}
-              className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 cursor-pointer transition-colors"
+              className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 hover:border-emerald-600 dark:hover:border-emerald-400 rounded-2xl p-4 shadow-xs cursor-pointer transition-colors"
             >
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
                 Your net balance
               </div>
               <div
@@ -954,28 +954,28 @@ export function GroupWorkspace({
                     ? 'text-emerald-700 dark:text-emerald-400'
                     : myNet < -0.005
                       ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-slate-900 dark:text-white'
+                      : 'text-slate-950 dark:text-white'
                 }`}
               >
                 {myNet > 0.005 ? '+' : ''}
                 {formatMoney(myNet, cur)}
               </div>
             </div>
-            <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-4 shadow-xs">
+              <div className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
                 Entries shown
               </div>
-              <div className="font-mono tabular-nums text-xl font-bold text-slate-900 dark:text-white mt-1">
+              <div className="font-mono tabular-nums text-xl font-bold text-slate-950 dark:text-white mt-1">
                 {filteredExpenses.length}
               </div>
             </div>
           </div>
 
           {/* Filter bar */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-3.5">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-3.5 shadow-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
               <div className="lg:col-span-4 relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-600 dark:text-neutral-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={filterQuery}
@@ -1038,7 +1038,7 @@ export function GroupWorkspace({
                       setFilterQuery('');
                     }}
                     aria-label="Clear filters"
-                    className="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
+                    className="min-w-[44px] min-h-[44px] rounded-xl border-[1.5px] border-slate-300 dark:border-neutral-600 bg-slate-50 dark:bg-[#171717] flex items-center justify-center text-slate-700 dark:text-neutral-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-[#242424] shrink-0 transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1048,7 +1048,7 @@ export function GroupWorkspace({
           </div>
 
           {/* Transaction list */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
             {groupedExpenses.length === 0 ? (
               <EmptyState
                 icon={<Receipt className="w-5 h-5" />}
@@ -1079,11 +1079,11 @@ export function GroupWorkspace({
               <div>
                 {groupedExpenses.map((grp) => (
                   <div key={grp.date}>
-                    <div className="px-4 sm:px-5 py-2 bg-slate-50/90 dark:bg-slate-900/60 border-y first:border-t-0 border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <div className="px-4 sm:px-5 py-2 bg-slate-100 dark:bg-[#080808] border-y first:border-t-0 border-slate-200 dark:border-neutral-800 flex items-center justify-between text-xs font-bold text-slate-700 dark:text-neutral-200">
                       <span>{formatDateLabel(grp.date)}</span>
-                      <span className="font-mono tabular-nums font-normal">{grp.date}</span>
+                      <span className="font-mono tabular-nums font-medium text-slate-600 dark:text-neutral-300">{grp.date}</span>
                     </div>
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    <div className="divide-y divide-slate-200 dark:divide-neutral-800">
                       {grp.items.map((e) => {
                         const cat = categoryMap.get(e.categoryId);
                         const payer = memberMap.get(e.payerId) || 'Member';
@@ -1118,29 +1118,29 @@ export function GroupWorkspace({
                             key={e.expenseId}
                             type="button"
                             onClick={() => setDetailExpenseId(e.expenseId)}
-                            className="w-full text-left px-4 sm:px-5 py-3.5 flex items-center gap-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors focus-visible:outline-none focus-visible:bg-slate-50 dark:focus-visible:bg-slate-800/60"
+                            className="w-full text-left px-4 sm:px-5 py-3.5 flex items-center gap-3.5 hover:bg-slate-100/80 dark:hover:bg-[#1a1a1a] transition-colors focus-visible:outline-none focus-visible:bg-slate-100 dark:focus-visible:bg-[#1a1a1a]"
                           >
                             <div
-                              className="w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0"
+                              className="w-10 h-10 rounded-xl border border-slate-300/60 dark:border-neutral-700/60 flex items-center justify-center text-base shrink-0"
                               style={{
                                 backgroundColor:
                                   e.type === 'transfer'
-                                    ? 'rgba(100,116,139,0.14)'
-                                    : `${cat?.color || '#10b981'}1f`,
+                                    ? 'rgba(100,116,139,0.18)'
+                                    : `${cat?.color || '#10b981'}28`,
                               }}
                             >
                               {e.type === 'transfer' ? (
-                                <ArrowLeftRight className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+                                <ArrowLeftRight className="w-4 h-4 text-slate-700 dark:text-neutral-200" />
                               ) : (
                                 cat?.icon || '📦'
                               )}
                             </div>
 
                             <div className="flex-1 min-w-0">
-                              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                              <div className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                                 {title}
                               </div>
-                              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                              <div className="text-xs font-medium text-slate-600 dark:text-neutral-300 truncate mt-0.5">
                                 {subtitleParts.join(' · ')}
                               </div>
                             </div>
@@ -1151,15 +1151,15 @@ export function GroupWorkspace({
                                   e.type === 'income'
                                     ? 'text-emerald-700 dark:text-emerald-400'
                                     : e.type === 'transfer'
-                                      ? 'text-slate-500 dark:text-slate-400'
-                                      : 'text-slate-900 dark:text-white'
+                                      ? 'text-slate-700 dark:text-neutral-300'
+                                      : 'text-slate-950 dark:text-white'
                                 }`}
                               >
                                 {e.type === 'income' ? '+' : e.type === 'expense' ? '-' : ''}
                                 {formatMoney(e.baseAmount, cur)}
                               </div>
                               {e.currency !== cur && (
-                                <div className="font-mono tabular-nums text-[11px] text-slate-400 mt-0.5">
+                                <div className="font-mono tabular-nums text-[11px] font-medium text-slate-500 dark:text-neutral-400 mt-0.5">
                                   {formatMoney(e.amount, e.currency)}
                                 </div>
                               )}
@@ -1181,16 +1181,16 @@ export function GroupWorkspace({
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Net Balances */}
-            <div className="lg:col-span-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800">
-                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+            <div className="lg:col-span-6 bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-[#080808]">
+                <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
                   All-time member balances
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs font-medium text-slate-600 dark:text-neutral-300 mt-0.5">
                   Includes all split expenses and recorded settlements.
                 </p>
               </div>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="divide-y divide-slate-200 dark:divide-neutral-800">
                 {groupDetail.members.map((m) => {
                   const net = summary?.nets?.[m.userId] ?? 0;
                   const isMe = m.userId === currentUser.userId;
@@ -1202,15 +1202,15 @@ export function GroupWorkspace({
                       <div className="flex items-center gap-3 min-w-0">
                         <Avatar name={m.name} size="md" />
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                          <div className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                             {m.name}
                             {isMe && (
-                              <span className="text-xs font-normal text-slate-400 ml-1.5">
+                              <span className="text-xs font-medium text-slate-500 dark:text-neutral-400 ml-1.5">
                                 (you)
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400">
+                          <div className="text-xs font-medium text-slate-600 dark:text-neutral-300">
                             {net > 0.005
                               ? 'Gets back'
                               : net < -0.005
@@ -1225,7 +1225,7 @@ export function GroupWorkspace({
                             ? 'text-emerald-700 dark:text-emerald-400'
                             : net < -0.005
                               ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-slate-400'
+                              : 'text-slate-600 dark:text-neutral-300'
                         }`}
                       >
                         {net > 0.005 ? '+' : ''}
@@ -1238,12 +1238,12 @@ export function GroupWorkspace({
             </div>
 
             {/* Suggested Simplified Settlements */}
-            <div className="lg:col-span-6 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800">
-                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+            <div className="lg:col-span-6 bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-[#080808]">
+                <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
                   Suggested settlements
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs font-medium text-slate-600 dark:text-neutral-300 mt-0.5">
                   Minimum transfers needed to bring everyone to zero.
                 </p>
               </div>
@@ -1254,29 +1254,29 @@ export function GroupWorkspace({
                   description="No outstanding balances remain in this group."
                 />
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                <div className="divide-y divide-slate-200 dark:divide-neutral-800">
                   {summary.settlements.map((s, idx) => (
                     <div
                       key={`${s.fromUserId}-${s.toUserId}-${idx}`}
                       className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2.5 min-w-0 text-sm">
-                        <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        <span className="font-semibold text-slate-950 dark:text-white truncate">
                           {s.fromName}
                         </span>
-                        <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
-                        <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        <ArrowRight className="w-4 h-4 text-slate-500 dark:text-neutral-400 shrink-0" />
+                        <span className="font-semibold text-slate-950 dark:text-white truncate">
                           {s.toName}
                         </span>
                       </div>
                       <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                        <span className="font-mono tabular-nums text-sm font-bold text-slate-900 dark:text-white">
+                        <span className="font-mono tabular-nums text-sm font-bold text-slate-950 dark:text-white">
                           {formatMoney(s.amount, cur)}
                         </span>
                         <button
                           type="button"
                           onClick={() => openPaymentModal(s.fromUserId, s.toUserId, s.amount)}
-                          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors whitespace-nowrap"
                         >
                           Mark paid
                         </button>
@@ -1289,12 +1289,12 @@ export function GroupWorkspace({
           </div>
 
           {/* Settlement History */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-[#080808] flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
                 Settlement history
               </h2>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
                 {payments.length} {payments.length === 1 ? 'record' : 'records'}
               </span>
             </div>
@@ -1305,7 +1305,7 @@ export function GroupWorkspace({
                 description="When someone pays back a balance, record it here to keep everyone's net accurate."
               />
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="divide-y divide-slate-200 dark:divide-neutral-800">
                 {payments.map((p) => {
                   const canDelete =
                     p.createdBy === currentUser.userId || isOwner;
@@ -1315,16 +1315,16 @@ export function GroupWorkspace({
                       className="px-5 py-3.5 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-slate-900 dark:text-slate-100 flex items-center gap-1.5 flex-wrap">
+                        <div className="text-sm font-medium text-slate-950 dark:text-white flex items-center gap-1.5 flex-wrap">
                           <span className="font-semibold">
                             {memberMap.get(p.fromUserId) || 'Member'}
                           </span>
-                          <span className="text-slate-400">paid</span>
+                          <span className="text-slate-600 dark:text-neutral-300">paid</span>
                           <span className="font-semibold">
                             {memberMap.get(p.toUserId) || 'Member'}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <div className="text-xs font-medium text-slate-600 dark:text-neutral-300 mt-0.5">
                           {formatDateLabel(p.date)}
                           {p.note ? ` · ${p.note}` : ''}
                         </div>
@@ -1338,7 +1338,7 @@ export function GroupWorkspace({
                             type="button"
                             onClick={() => setDeletingPaymentId(p.paymentId)}
                             aria-label="Delete settlement"
-                            className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
+                            className="min-w-[36px] min-h-[36px] rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] flex items-center justify-center text-slate-600 dark:text-neutral-300 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1370,10 +1370,10 @@ export function GroupWorkspace({
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                 Monthly budgets
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-medium text-slate-600 dark:text-neutral-300">
                 Set an overall spending cap or per-category targets for any month.
               </p>
             </div>
@@ -1392,11 +1392,11 @@ export function GroupWorkspace({
           </div>
 
           {loadingBudgets ? (
-            <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden">
+            <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
               <SkeletonList rows={3} />
             </div>
           ) : budgets.length === 0 ? (
-            <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl">
+            <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs">
               <EmptyState
                 icon={<Target className="w-5 h-5" />}
                 title={`No budgets set for ${formatMonthLabel(budgetMonth)}`}
@@ -1427,23 +1427,23 @@ export function GroupWorkspace({
                 return (
                   <div
                     key={b.budgetId}
-                    className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 space-y-3.5"
+                    className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs space-y-3.5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg shrink-0">
+                        <span className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#171717] border border-slate-300/70 dark:border-neutral-700 flex items-center justify-center text-lg shrink-0">
                           {b.categoryIcon || '🎯'}
                         </span>
                         <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                          <h3 className="text-sm font-bold text-slate-950 dark:text-white truncate">
                             {b.categoryName}
                           </h3>
                           <p
-                            className={`text-xs font-medium mt-0.5 ${
+                            className={`text-xs font-semibold mt-0.5 ${
                               over
                                 ? 'text-rose-600 dark:text-rose-400'
                                 : warn
-                                  ? 'text-amber-600 dark:text-amber-400'
+                                  ? 'text-amber-700 dark:text-amber-400'
                                   : 'text-emerald-700 dark:text-emerald-400'
                             }`}
                           >
@@ -1453,7 +1453,7 @@ export function GroupWorkspace({
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -1462,7 +1462,7 @@ export function GroupWorkspace({
                             setBudgetModalOpen(true);
                           }}
                           aria-label={`Edit ${b.categoryName} budget`}
-                          className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                          className="min-w-[36px] min-h-[36px] rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] flex items-center justify-center text-slate-700 dark:text-neutral-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-[#242424] transition-colors"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -1470,14 +1470,14 @@ export function GroupWorkspace({
                           type="button"
                           onClick={() => void handleDeleteBudget(b.budgetId)}
                           aria-label={`Delete ${b.categoryName} budget`}
-                          className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          className="min-w-[36px] min-h-[36px] rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] flex items-center justify-center text-slate-700 dark:text-neutral-200 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
 
-                    <div className="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-slate-200 dark:bg-neutral-800 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${
                           over
@@ -1490,7 +1490,7 @@ export function GroupWorkspace({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-neutral-200 font-mono tabular-nums">
                       <span>Spent: {formatMoney(b.spent, cur)}</span>
                       <span>
                         {pct}% of {formatMoney(b.limitAmount, cur)}
@@ -1509,10 +1509,10 @@ export function GroupWorkspace({
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                 Group wallets &amp; accounts
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-medium text-slate-600 dark:text-neutral-300">
                 Live balances combine opening balance, income, expenses, and transfers.
               </p>
             </div>
@@ -1533,7 +1533,7 @@ export function GroupWorkspace({
           </div>
 
           {groupDetail.wallets.length === 0 ? (
-            <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl">
+            <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs">
               <EmptyState
                 icon={<WalletIcon className="w-5 h-5" />}
                 title="No active wallets"
@@ -1555,18 +1555,18 @@ export function GroupWorkspace({
               {groupDetail.wallets.map((w) => (
                 <div
                   key={w.walletId}
-                  className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-5"
+                  className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-5"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#171717] border border-slate-300/80 dark:border-neutral-700 text-slate-800 dark:text-neutral-100 flex items-center justify-center shrink-0">
                         {WALLET_ICON[w.type] || WALLET_ICON.other}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-display text-base font-bold text-slate-900 dark:text-white truncate">
+                        <h3 className="font-display text-base font-bold text-slate-950 dark:text-white truncate">
                           {w.name}
                         </h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 capitalize">
+                        <p className="text-xs font-medium text-slate-600 dark:text-neutral-300 capitalize">
                           {w.type} · {w.currency}
                         </p>
                       </div>
@@ -1574,28 +1574,28 @@ export function GroupWorkspace({
                   </div>
 
                   <div>
-                    <div className="text-xs text-slate-400 dark:text-slate-500">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
                       Current balance
                     </div>
                     <div
                       className={`font-mono tabular-nums text-2xl font-bold mt-0.5 ${
                         w.balance < 0
                           ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-slate-900 dark:text-white'
+                          : 'text-slate-950 dark:text-white'
                       }`}
                     >
                       {formatMoney(w.balance, w.currency)}
                     </div>
-                    <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-mono tabular-nums">
+                    <div className="text-xs font-medium text-slate-600 dark:text-neutral-300 mt-1 font-mono tabular-nums">
                       Opening: {formatMoney(w.openingBalance, w.currency)}
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                  <div className="pt-3 border-t border-slate-200 dark:border-neutral-800 flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => openWalletModal(w)}
-                      className="min-h-[38px] px-3 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5"
+                      className="min-h-[38px] px-3 rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] text-xs font-semibold text-slate-800 dark:text-neutral-100 hover:bg-slate-200 dark:hover:bg-[#242424] inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Edit
@@ -1603,7 +1603,7 @@ export function GroupWorkspace({
                     <button
                       type="button"
                       onClick={() => setConfirmWalletAction({ wallet: w, kind: 'archive' })}
-                      className="min-h-[38px] px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5"
+                      className="min-h-[38px] px-3 rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] text-xs font-semibold text-slate-800 dark:text-neutral-100 hover:bg-slate-200 dark:hover:bg-[#242424] inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Archive className="w-3.5 h-3.5" />
                       Archive
@@ -1611,7 +1611,7 @@ export function GroupWorkspace({
                     <button
                       type="button"
                       onClick={() => setConfirmWalletAction({ wallet: w, kind: 'delete' })}
-                      className="min-h-[38px] px-3 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center gap-1.5 ml-auto"
+                      className="min-h-[38px] px-3 rounded-lg border border-rose-300 dark:border-rose-700/80 bg-rose-50/70 dark:bg-rose-950/40 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 inline-flex items-center gap-1.5 ml-auto transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -1626,9 +1626,9 @@ export function GroupWorkspace({
 
       {/* ===================== TAB: ACTIVITY ===================== */}
       {activeTab === 'activity' && (
-        <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800">
-            <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+        <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-[#080808]">
+            <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
               Group activity
             </h2>
           </div>
@@ -1639,7 +1639,7 @@ export function GroupWorkspace({
               description="Expenses, settlements, budget updates, and membership changes appear here."
             />
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="divide-y divide-slate-200 dark:divide-neutral-800">
               {activity.map((item) => (
                 <div
                   key={item.activityId}
@@ -1647,13 +1647,13 @@ export function GroupWorkspace({
                 >
                   <Avatar name={item.name} size="sm" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-snug">
-                      <span className="font-semibold text-slate-900 dark:text-white">
+                    <p className="text-sm text-slate-800 dark:text-neutral-200 leading-snug">
+                      <span className="font-bold text-slate-950 dark:text-white">
                         {item.name}
                       </span>{' '}
                       {formatActivityDescription(item, memberMap, cur)}
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs font-medium text-slate-500 dark:text-neutral-400 mt-0.5">
                       {formatTimeAgo(item.createdAt)}
                     </p>
                   </div>
@@ -1668,15 +1668,15 @@ export function GroupWorkspace({
       {activeTab === 'members' && (
         <div className="space-y-6 max-w-4xl">
           {/* Invite Code Card */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
                 Group invite code
               </div>
-              <div className="font-mono tabular-nums text-2xl font-bold tracking-[0.2em] text-slate-900 dark:text-white mt-1">
+              <div className="font-mono tabular-nums text-2xl font-bold tracking-[0.2em] text-slate-950 dark:text-white mt-1">
                 {groupDetail.group.inviteCode}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs font-medium text-slate-600 dark:text-neutral-300 mt-1">
                 Anyone with a SplitSpend account can enter this code to join.
               </p>
             </div>
@@ -1703,8 +1703,8 @@ export function GroupWorkspace({
           </div>
 
           {/* Add by Email */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
-            <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xs">
+            <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
               Add an existing user by email
             </h2>
             <form
@@ -1727,13 +1727,13 @@ export function GroupWorkspace({
           </div>
 
           {/* Member List */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800">
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-[#080808]">
+              <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
                 Members ({groupDetail.members.length})
               </h2>
             </div>
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="divide-y divide-slate-200 dark:divide-neutral-800">
               {groupDetail.members.map((m) => {
                 const isMe = m.userId === currentUser.userId;
                 return (
@@ -1744,15 +1744,15 @@ export function GroupWorkspace({
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar name={m.name} size="md" />
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        <div className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                           {m.name}
                           {isMe && (
-                            <span className="text-xs font-normal text-slate-400 ml-1.5">
+                            <span className="text-xs font-medium text-slate-500 dark:text-neutral-400 ml-1.5">
                               (you)
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        <div className="text-xs font-medium text-slate-600 dark:text-neutral-300 truncate">
                           {m.email} · {m.role === 'owner' ? 'Owner' : 'Member'}
                         </div>
                       </div>
@@ -1768,7 +1768,7 @@ export function GroupWorkspace({
                               kind: 'transfer',
                             })
                           }
-                          className="min-h-[38px] px-3 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5"
+                          className="min-h-[38px] px-3 rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] text-xs font-semibold text-slate-800 dark:text-neutral-100 hover:bg-slate-200 dark:hover:bg-[#242424] inline-flex items-center gap-1.5 transition-colors"
                         >
                           <Crown className="w-3.5 h-3.5" />
                           Make owner
@@ -1782,7 +1782,7 @@ export function GroupWorkspace({
                               kind: 'remove',
                             })
                           }
-                          className="min-h-[38px] px-3 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center gap-1.5"
+                          className="min-h-[38px] px-3 rounded-lg border border-rose-300 dark:border-rose-700/80 bg-rose-50/70 dark:bg-rose-950/40 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 inline-flex items-center gap-1.5 transition-colors"
                         >
                           <UserMinus className="w-3.5 h-3.5" />
                           Remove
@@ -1796,12 +1796,12 @@ export function GroupWorkspace({
           </div>
 
           {/* Leave or Delete Group */}
-          <div className="bg-white dark:bg-[#111827] border border-rose-200/80 dark:border-rose-900/50 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[#0d0d0d] border-[1.5px] border-rose-300 dark:border-rose-700/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
                 {isOwner ? 'Delete this group' : 'Leave this group'}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs font-medium text-slate-600 dark:text-neutral-300 mt-0.5">
                 {isOwner
                   ? 'Permanently removes the group, its expenses, splits, settlements, wallets, budgets, and activity.'
                   : 'You will no longer see this group or receive updates. Transfer ownership first if you are the owner.'}
@@ -1810,7 +1810,7 @@ export function GroupWorkspace({
             <button
               type="button"
               onClick={() => setConfirmLeaveOrDelete(isOwner ? 'delete' : 'leave')}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-xs inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors"
             >
               {isOwner ? <Trash2 className="w-4 h-4" /> : <LogOut className="w-4 h-4" />}
               {isOwner ? 'Delete group' : 'Leave group'}
@@ -1823,12 +1823,12 @@ export function GroupWorkspace({
       {activeTab === 'settings' && (
         <div className="space-y-6 max-w-4xl">
           {/* Group General Settings */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
             <div>
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
                 Group details
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs font-medium text-slate-600 dark:text-neutral-300 mt-0.5">
                 {isOwner
                   ? 'Update the group name, type, or reporting base currency.'
                   : 'Only the group owner can modify group details.'}
@@ -1896,13 +1896,13 @@ export function GroupWorkspace({
           </div>
 
           {/* Recurring Expenses */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-[#080808] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
                   Recurring expenses
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-medium text-slate-600 dark:text-neutral-300">
                   Automatically generate rent, utilities, or subscriptions on schedule.
                 </p>
               </div>
@@ -1939,24 +1939,24 @@ export function GroupWorkspace({
                 description="Schedule repeating bills so you never have to enter them manually each month."
               />
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="divide-y divide-slate-200 dark:divide-neutral-800">
                 {groupDetail.recurring.map((r) => (
                   <div
                     key={r.recurringId}
                     className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <div className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                         {r.template.note || 'Recurring expense'}
                         {!r.active && (
-                          <span className="ml-2 text-xs font-normal text-amber-600 dark:text-amber-400">
+                          <span className="ml-2 text-xs font-semibold text-amber-700 dark:text-amber-400">
                             Paused
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400 capitalize mt-0.5">
+                      <div className="text-xs font-medium text-slate-600 dark:text-neutral-300 capitalize mt-0.5">
                         {r.frequency} · Next run {r.nextRunDate} ·{' '}
-                        <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-200">
+                        <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white">
                           {formatMoney(r.template.amount || 0, r.template.currency || cur)}
                         </span>
                       </div>
@@ -1965,7 +1965,7 @@ export function GroupWorkspace({
                       <button
                         type="button"
                         onClick={() => void handleToggleRecurring(r.recurringId)}
-                        className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5"
+                        className="min-h-[36px] px-3 rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] text-xs font-semibold text-slate-800 dark:text-neutral-100 hover:bg-slate-200 dark:hover:bg-[#242424] inline-flex items-center gap-1.5 transition-colors"
                       >
                         {r.active ? (
                           <>
@@ -1981,7 +1981,7 @@ export function GroupWorkspace({
                         type="button"
                         onClick={() => void handleDeleteRecurring(r.recurringId)}
                         aria-label="Delete recurring rule"
-                        className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                        className="min-w-[36px] min-h-[36px] rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] flex items-center justify-center text-slate-600 dark:text-neutral-300 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1993,13 +1993,13 @@ export function GroupWorkspace({
           </div>
 
           {/* Categories */}
-          <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-[#080808] flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
                   Categories
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-medium text-slate-600 dark:text-neutral-300">
                   Built-in defaults plus custom group or personal categories.
                 </p>
               </div>
@@ -2012,24 +2012,24 @@ export function GroupWorkspace({
                 New category
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:gap-px bg-slate-100 dark:bg-slate-800/80">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:gap-px bg-slate-200 dark:bg-neutral-800">
               {groupDetail.categories.map((c) => (
                 <div
                   key={c.categoryId}
-                  className="bg-white dark:bg-[#111827] px-4 py-3 flex items-center justify-between gap-3"
+                  className="bg-white dark:bg-[#0d0d0d] px-4 py-3 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0"
-                      style={{ backgroundColor: `${c.color}22` }}
+                      className="w-8 h-8 rounded-lg border border-slate-300/60 dark:border-neutral-700/60 flex items-center justify-center text-sm shrink-0"
+                      style={{ backgroundColor: `${c.color}2a` }}
                     >
                       {c.icon}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                      <div className="text-sm font-semibold text-slate-950 dark:text-white truncate">
                         {c.name}
                       </div>
-                      <div className="text-[11px] text-slate-400 capitalize">{c.scope}</div>
+                      <div className="text-[11px] font-medium text-slate-600 dark:text-neutral-300 capitalize">{c.scope}</div>
                     </div>
                   </div>
                   {c.scope !== 'global' && (
@@ -2037,7 +2037,7 @@ export function GroupWorkspace({
                       type="button"
                       onClick={() => void handleDeleteCategory(c.categoryId)}
                       aria-label={`Delete ${c.name}`}
-                      className="min-w-[34px] min-h-[34px] rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0"
+                      className="min-w-[34px] min-h-[34px] rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] flex items-center justify-center text-slate-600 dark:text-neutral-300 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -2482,7 +2482,7 @@ export function GroupWorkspace({
                   aria-label={`Select color ${swatch}`}
                   className={`w-8 h-8 rounded-lg transition-transform ${
                     catColor === swatch
-                      ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900 scale-105'
+                      ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-black scale-105'
                       : ''
                   }`}
                   style={{ backgroundColor: swatch }}

@@ -133,10 +133,10 @@ export function DashboardView({
       {/* Header & actions */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
             Your groups
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm font-medium text-slate-600 dark:text-neutral-300 mt-1">
             {groups.length === 0
               ? 'Create a shared household, trip, or friends group to get started.'
               : `${groups.length} active ${groups.length === 1 ? 'group' : 'groups'} · ${ownedCount} owned · ${totalMembers} total memberships`}
@@ -147,7 +147,7 @@ export function DashboardView({
             type="button"
             onClick={() => void onRefresh()}
             aria-label="Refresh groups"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border-[1.5px] border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#171717] text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-[#242424] shadow-2xs transition-colors"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -172,11 +172,11 @@ export function DashboardView({
 
       {/* Group Grid */}
       {loading && groups.length === 0 ? (
-        <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden">
+        <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl overflow-hidden shadow-xs">
           <SkeletonList rows={4} />
         </div>
       ) : error && groups.length === 0 ? (
-        <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl">
+        <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs">
           <EmptyState
             icon={<RefreshCw className="w-5 h-5" />}
             title="Could not load groups"
@@ -189,7 +189,7 @@ export function DashboardView({
           />
         </div>
       ) : groups.length === 0 ? (
-        <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl">
+        <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs">
           <EmptyState
             icon={<Users className="w-6 h-6" />}
             title="No groups yet"
@@ -224,33 +224,33 @@ export function DashboardView({
                     onSelectGroup(g.groupId);
                   }
                 }}
-                className="group bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 rounded-2xl p-5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 flex flex-col justify-between gap-5"
+                className="group bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 hover:border-emerald-600 dark:hover:border-emerald-400 rounded-2xl p-5 text-left shadow-xs hover:shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 flex flex-col justify-between gap-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 group-hover:bg-emerald-50 group-hover:text-emerald-700 dark:group-hover:bg-emerald-950/70 dark:group-hover:text-emerald-400 flex items-center justify-center shrink-0 transition-colors">
+                    <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#171717] border border-slate-300/80 dark:border-neutral-700 text-slate-800 dark:text-neutral-100 group-hover:bg-emerald-100 group-hover:border-emerald-300 group-hover:text-emerald-800 dark:group-hover:bg-emerald-500/20 dark:group-hover:border-emerald-500/40 dark:group-hover:text-emerald-300 flex items-center justify-center shrink-0 transition-colors">
                       {meta.icon}
                     </div>
                     <div className="min-w-0">
-                      <h2 className="font-display text-base font-bold text-slate-900 dark:text-white truncate">
+                      <h2 className="font-display text-base font-bold text-slate-950 dark:text-white truncate">
                         {g.name}
                       </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      <p className="text-xs font-medium text-slate-600 dark:text-neutral-300 mt-0.5 truncate">
                         {meta.label} · {g.currency} · {g.memberCount}{' '}
                         {g.memberCount === 1 ? 'member' : 'members'}
                         {g.isOwner ? ' · Owner' : ''}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 shrink-0 mt-1 transition-transform group-hover:translate-x-0.5" />
+                  <ChevronRight className="w-4 h-4 text-slate-500 dark:text-neutral-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 shrink-0 mt-1 transition-transform group-hover:translate-x-0.5" />
                 </div>
 
-                <div className="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3">
+                <div className="pt-3.5 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
                       Invite code
                     </div>
-                    <div className="font-mono tabular-nums text-sm font-semibold tracking-[0.14em] text-slate-800 dark:text-slate-200 mt-0.5">
+                    <div className="font-mono tabular-nums text-sm font-bold tracking-[0.14em] text-slate-950 dark:text-white mt-0.5">
                       {g.inviteCode}
                     </div>
                   </div>
@@ -258,7 +258,7 @@ export function DashboardView({
                     type="button"
                     onClick={(ev) => handleCopyCode(ev, g.inviteCode)}
                     aria-label={`Copy invite code ${g.inviteCode}`}
-                    className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 transition-colors"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-[#171717] text-xs font-semibold text-slate-800 dark:text-neutral-100 hover:bg-slate-200/70 dark:hover:bg-[#242424] inline-flex items-center gap-1.5 transition-colors"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     Copy
@@ -320,7 +320,7 @@ export function DashboardView({
               </select>
             </div>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-neutral-400">
             Individual expenses can still be entered in any currency and converted automatically.
           </p>
           {cgError && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{cgError}</p>}

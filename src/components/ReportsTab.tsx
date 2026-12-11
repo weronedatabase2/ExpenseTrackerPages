@@ -64,7 +64,7 @@ export function ReportsTab({
 
   if (!summary && loading) {
     return (
-      <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl">
+      <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs">
         <SkeletonList rows={5} />
       </div>
     );
@@ -72,7 +72,7 @@ export function ReportsTab({
 
   if (!summary) {
     return (
-      <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl">
+      <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs">
         <EmptyState
           icon={<PieIcon className="w-5 h-5" />}
           title="No summary available"
@@ -94,10 +94,10 @@ export function ReportsTab({
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
             Monthly overview · {formatMonthLabel(summary.month)}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-600 dark:text-neutral-300">
             All amounts converted to group currency ({cur})
           </p>
         </div>
@@ -128,31 +128,31 @@ export function ReportsTab({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs">
+          <div className="text-xs font-semibold text-slate-600 dark:text-neutral-400">
             Total spent · {formatMonthLabel(summary.month)}
           </div>
           <div className="font-mono tabular-nums text-2xl font-bold text-rose-600 dark:text-rose-400 mt-2">
             {formatMoney(summary.totals.expense, cur)}
           </div>
         </div>
-        <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs">
+          <div className="text-xs font-semibold text-slate-600 dark:text-neutral-400">
             Total income · {formatMonthLabel(summary.month)}
           </div>
-          <div className="font-mono tabular-nums text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">
+          <div className="font-mono tabular-nums text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-2">
             {formatMoney(summary.totals.income, cur)}
           </div>
         </div>
-        <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs">
+          <div className="text-xs font-semibold text-slate-600 dark:text-neutral-400">
             Net cashflow
           </div>
           <div
             className={`font-mono tabular-nums text-2xl font-bold mt-2 ${
               summary.totals.net >= 0
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-slate-900 dark:text-white'
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-slate-950 dark:text-white'
             }`}
           >
             {summary.totals.net >= 0 ? '+' : ''}
@@ -164,8 +164,8 @@ export function ReportsTab({
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Category Donut */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 flex flex-col">
-          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white mb-4">
+        <div className="lg:col-span-5 bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs flex flex-col">
+          <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white mb-4">
             Spending by category
           </h3>
           {catData.length === 0 ? (
@@ -198,16 +198,17 @@ export function ReportsTab({
                       formatter={(val: any) => formatMoney(Number(val), cur)}
                       contentStyle={{
                         borderRadius: '12px',
-                        border: '1px solid #334155',
-                        backgroundColor: '#0f172a',
-                        color: '#f8fafc',
+                        border: '1px solid #404040',
+                        backgroundColor: '#0a0a0a',
+                        color: '#fafafa',
                         fontSize: '12px',
+                        fontWeight: 600,
                       }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="mt-4 divide-y divide-slate-200 dark:divide-neutral-800">
                 {catData.map((c) => {
                   const pct =
                     summary.totals.expense > 0
@@ -220,16 +221,16 @@ export function ReportsTab({
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span
-                          className="w-2.5 h-2.5 rounded-xs shrink-0"
+                          className="w-3 h-3 rounded-xs shrink-0"
                           style={{ backgroundColor: c.color || '#64748b' }}
                         />
-                        <span className="truncate font-medium text-slate-700 dark:text-slate-200">
+                        <span className="truncate font-semibold text-slate-800 dark:text-neutral-200">
                           {c.name}
                         </span>
                       </div>
-                      <span className="font-mono tabular-nums text-slate-900 dark:text-slate-100 shrink-0">
+                      <span className="font-mono tabular-nums font-semibold text-slate-950 dark:text-white shrink-0">
                         {formatMoney(c.total, cur)}{' '}
-                        <span className="text-slate-400">({pct}%)</span>
+                        <span className="text-slate-600 dark:text-neutral-400 font-medium">({pct}%)</span>
                       </span>
                     </div>
                   );
@@ -240,18 +241,18 @@ export function ReportsTab({
         </div>
 
         {/* 6-Month Bar Chart */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 flex flex-col">
+        <div className="lg:col-span-7 bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs flex flex-col">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+            <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white">
               6-month cashflow trend
             </h3>
-            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-4 text-xs font-semibold text-slate-700 dark:text-neutral-200">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-rose-500" />
+                <span className="w-3 h-3 rounded-xs bg-rose-500" />
                 Expenses
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500" />
+                <span className="w-3 h-3 rounded-xs bg-emerald-500" />
                 Income
               </span>
             </div>
@@ -259,15 +260,15 @@ export function ReportsTab({
           <div className="h-72 w-full flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={trendData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(163,163,163,0.22)" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 12, fill: '#94a3b8' }}
-                  axisLine={false}
+                  tick={{ fontSize: 12, fill: '#737373', fontWeight: 600 }}
+                  axisLine={{ stroke: 'rgba(163,163,163,0.3)' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#94a3b8' }}
+                  tick={{ fontSize: 11, fill: '#737373', fontWeight: 600 }}
                   axisLine={false}
                   tickLine={false}
                   width={56}
@@ -279,10 +280,11 @@ export function ReportsTab({
                   ]}
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid #334155',
-                    backgroundColor: '#0f172a',
-                    color: '#f8fafc',
+                    border: '1px solid #404040',
+                    backgroundColor: '#0a0a0a',
+                    color: '#fafafa',
                     fontSize: '12px',
+                    fontWeight: 600,
                   }}
                 />
                 <Bar dataKey="expense" fill="#f43f5e" radius={[6, 6, 0, 0]} maxBarSize={32} />
@@ -295,50 +297,50 @@ export function ReportsTab({
 
       {/* Member Contributions & Budgets */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5">
-          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white mb-3">
+        <div className="lg:col-span-7 bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs">
+          <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white mb-3">
             Member ledger (all time)
           </h3>
           {summary.byMember.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">No expenses recorded yet.</p>
+            <p className="text-sm font-medium text-slate-600 dark:text-neutral-300">No expenses recorded yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                    <th className="py-2.5 text-left font-medium">Member</th>
-                    <th className="py-2.5 text-right font-medium">Paid</th>
-                    <th className="py-2.5 text-right font-medium">Share</th>
-                    <th className="py-2.5 text-right font-medium">Net</th>
+                  <tr className="border-b-2 border-slate-200 dark:border-neutral-800 text-xs text-slate-700 dark:text-neutral-300">
+                    <th className="py-2.5 text-left font-semibold">Member</th>
+                    <th className="py-2.5 text-right font-semibold">Paid</th>
+                    <th className="py-2.5 text-right font-semibold">Share</th>
+                    <th className="py-2.5 text-right font-semibold">Net</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                <tbody className="divide-y divide-slate-200 dark:divide-neutral-800">
                   {summary.byMember.map((mm) => (
                     <tr key={mm.userId}>
                       <td className="py-3 pr-3">
                         <div className="flex items-center gap-2.5">
                           <Avatar name={mm.name} size="sm" />
-                          <span className="font-medium text-slate-900 dark:text-slate-100 truncate">
+                          <span className="font-semibold text-slate-950 dark:text-white truncate">
                             {mm.name}
                             {mm.userId === currentUser.userId && (
-                              <span className="text-xs text-slate-400 ml-1">(you)</span>
+                              <span className="text-xs font-medium text-slate-500 dark:text-neutral-400 ml-1">(you)</span>
                             )}
                           </span>
                         </div>
                       </td>
-                      <td className="py-3 text-right font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                      <td className="py-3 text-right font-mono tabular-nums font-medium text-slate-700 dark:text-neutral-200">
                         {formatMoney(mm.paid, cur)}
                       </td>
-                      <td className="py-3 text-right font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                      <td className="py-3 text-right font-mono tabular-nums font-medium text-slate-700 dark:text-neutral-200">
                         {formatMoney(mm.share, cur)}
                       </td>
                       <td
-                        className={`py-3 text-right font-mono tabular-nums font-semibold ${
+                        className={`py-3 text-right font-mono tabular-nums font-bold ${
                           mm.net > 0.005
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? 'text-emerald-700 dark:text-emerald-400'
                             : mm.net < -0.005
                               ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-slate-500'
+                              : 'text-slate-600 dark:text-neutral-400'
                         }`}
                       >
                         {mm.net >= 0 ? '+' : ''}
@@ -352,12 +354,12 @@ export function ReportsTab({
           )}
         </div>
 
-        <div className="lg:col-span-5 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5">
-          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white mb-3">
+        <div className="lg:col-span-5 bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 shadow-xs">
+          <h3 className="font-display text-sm font-bold text-slate-950 dark:text-white mb-3">
             Budgets · {formatMonthLabel(summary.month)}
           </h3>
           {!summary.budgets || summary.budgets.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm font-medium text-slate-600 dark:text-neutral-300">
               No budgets set for this month. Add monthly limits in the Budgets tab.
             </p>
           ) : (
@@ -369,14 +371,14 @@ export function ReportsTab({
                 return (
                   <div key={b.budgetId} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs gap-2">
-                      <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                      <span className="font-semibold text-slate-900 dark:text-neutral-100 truncate">
                         {b.categoryName}
                       </span>
-                      <span className="font-mono tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
+                      <span className="font-mono tabular-nums font-semibold text-slate-700 dark:text-neutral-200 shrink-0">
                         {formatMoney(b.spent, cur)} / {formatMoney(b.limitAmount, cur)}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-slate-200 dark:bg-neutral-800 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${
                           over ? 'bg-rose-500' : warn ? 'bg-amber-500' : 'bg-emerald-500'
@@ -384,8 +386,10 @@ export function ReportsTab({
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between">
-                      <span>{over ? 'Over budget' : warn ? 'Near limit' : 'On track'}</span>
+                    <div className="text-[11px] font-semibold text-slate-600 dark:text-neutral-300 flex justify-between">
+                      <span className={over ? 'text-rose-600 dark:text-rose-400' : warn ? 'text-amber-700 dark:text-amber-400' : ''}>
+                        {over ? 'Over budget' : warn ? 'Near limit' : 'On track'}
+                      </span>
                       <span className="font-mono tabular-nums">
                         {b.remaining >= 0
                           ? `${formatMoney(b.remaining, cur)} left`

@@ -11,6 +11,11 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   h1, h2, h3, .font-display {
@@ -20,6 +25,16 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  select option {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  html.dark select option {
+    background-color: #121212;
+    color: #fafafa;
   }
 }
 

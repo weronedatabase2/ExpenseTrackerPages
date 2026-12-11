@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Moon, Sun, ShieldCheck, LogOut } from 'lucide-react';
+import { ShieldCheck, LogOut } from 'lucide-react';
 import { apiCall, getRuntimeConfig, isUsingJsonp } from '../lib/api';
 import { Sync } from '../lib/sync';
 import type { User } from '../types';
@@ -75,10 +75,10 @@ export function ProfileView({
         <div className="flex items-center gap-4 min-w-0">
           <Avatar name={user.name} size="lg" />
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-950 dark:text-white truncate">
               {user.name}
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 truncate">
+            <p className="text-sm font-medium text-slate-600 dark:text-neutral-300 truncate">
               {user.email} · Joined {user.createdAt ? user.createdAt.slice(0, 10) : '—'}
             </p>
           </div>
@@ -90,8 +90,8 @@ export function ProfileView({
       </div>
 
       {/* Account */}
-      <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
-        <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+      <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+        <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
           Display name &amp; appearance
         </h2>
         <form onSubmit={handleUpdateProfile} className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
@@ -112,25 +112,30 @@ export function ProfileView({
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div className="pt-4 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-medium text-slate-900 dark:text-slate-100">Color theme</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="text-sm font-semibold text-slate-950 dark:text-white">Color theme</div>
+            <div className="text-xs font-medium text-slate-600 dark:text-neutral-300">
               Currently using {dark ? 'Dark' : 'Light'} mode
             </div>
           </div>
-          <button type="button" onClick={onToggleDark} className={secondaryBtnCls}>
-            {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            Switch to {dark ? 'Light' : 'Dark'}
+          <button
+            type="button"
+            onClick={onToggleDark}
+            aria-label="Toggle color theme"
+            title="Toggle light/dark mode"
+            className="p-1 text-2xl leading-none bg-transparent border-0 cursor-pointer select-none hover:opacity-80 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
+          >
+            🌗
           </button>
         </div>
       </div>
 
       {/* Password */}
-      <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
             Change password
           </h2>
         </div>
@@ -173,7 +178,11 @@ export function ProfileView({
               />
             </div>
           </div>
-          {pwError && <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{pwError}</p>}
+          {pwError && (
+            <p className="text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 rounded-xl px-3.5 py-2.5">
+              {pwError}
+            </p>
+          )}
           <button type="submit" disabled={savingPw} className={primaryBtnCls}>
             {savingPw ? 'Updating…' : 'Update password'}
           </button>
@@ -181,30 +190,30 @@ export function ProfileView({
       </div>
 
       {/* Connection info */}
-      <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
-        <h2 className="font-display text-base font-bold text-slate-900 dark:text-white mb-3">
+      <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xs">
+        <h2 className="font-display text-base font-bold text-slate-950 dark:text-white mb-3">
           Backend connection
         </h2>
-        <dl className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+        <dl className="divide-y divide-slate-200 dark:divide-neutral-800 text-sm">
           <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-slate-500 dark:text-slate-400">Storage</dt>
-            <dd className="font-medium text-slate-900 dark:text-slate-100">Google Apps Script + Sheets</dd>
+            <dt className="text-slate-600 dark:text-neutral-400 font-medium">Storage</dt>
+            <dd className="font-semibold text-slate-950 dark:text-white">Google Apps Script + Sheets</dd>
           </div>
           <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-slate-500 dark:text-slate-400">Transport</dt>
-            <dd className="font-medium text-slate-900 dark:text-slate-100">
+            <dt className="text-slate-600 dark:text-neutral-400 font-medium">Transport</dt>
+            <dd className="font-semibold text-slate-950 dark:text-white">
               {isUsingJsonp() ? 'JSONP fallback' : 'HTTPS POST'}
             </dd>
           </div>
           <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-slate-500 dark:text-slate-400">Real-time sync</dt>
-            <dd className="font-medium text-slate-900 dark:text-slate-100">
+            <dt className="text-slate-600 dark:text-neutral-400 font-medium">Real-time sync</dt>
+            <dd className="font-semibold text-slate-950 dark:text-white">
               {Sync.isConnected() ? 'Live WebSocket connected' : 'Periodic polling'}
             </dd>
           </div>
           <div className="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
-            <dt className="text-slate-500 dark:text-slate-400 shrink-0">Web App URL</dt>
-            <dd className="font-mono text-xs text-slate-600 dark:text-slate-300 break-all sm:text-right">
+            <dt className="text-slate-600 dark:text-neutral-400 font-medium shrink-0">Web App URL</dt>
+            <dd className="font-mono text-xs font-medium text-slate-800 dark:text-neutral-200 break-all sm:text-right">
               {cfg.apiUrl || '(not configured)'}
             </dd>
           </div>

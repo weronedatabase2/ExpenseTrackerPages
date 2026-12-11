@@ -129,56 +129,56 @@ export function ExpenseDetailModal({
         onClose={onClose}
       >
         {loading || !expense ? (
-          <div className="py-10 text-center text-sm text-slate-500">Loading details…</div>
+          <div className="py-10 text-center text-sm font-medium text-slate-600 dark:text-neutral-300">Loading details…</div>
         ) : (
           <div className="space-y-6">
             {/* Hero amount */}
-            <div className="pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="pb-4 border-b border-slate-200 dark:border-neutral-800">
               <div
                 className={`font-mono tabular-nums text-3xl font-bold tracking-tight ${
                   expense.type === 'income'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-slate-900 dark:text-white'
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-slate-950 dark:text-white'
                 }`}
               >
                 {expense.type === 'income' ? '+' : ''}
                 {formatMoney(expense.amount, expense.currency)}
               </div>
               {expense.currency !== cur && (
-                <p className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs font-mono font-medium tabular-nums text-slate-600 dark:text-neutral-300 mt-1">
                   {formatMoney(expense.baseAmount, cur)} in group currency @ {expense.fxRate}
                 </p>
               )}
             </div>
 
             {/* Metadata list */}
-            <dl className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+            <dl className="divide-y divide-slate-200 dark:divide-neutral-800 text-sm">
               <div className="py-2.5 flex justify-between gap-4">
-                <dt className="text-slate-500 dark:text-slate-400">
+                <dt className="text-slate-600 dark:text-neutral-400 font-medium">
                   {expense.type === 'income' ? 'Received by' : expense.type === 'transfer' ? 'Logged by' : 'Paid by'}
                 </dt>
-                <dd className="font-medium text-slate-900 dark:text-slate-100">
+                <dd className="font-semibold text-slate-950 dark:text-white">
                   {memberName(expense.payerId)}
                 </dd>
               </div>
               {expense.type === 'transfer' ? (
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-slate-500 dark:text-slate-400">Wallets</dt>
-                  <dd className="font-medium text-slate-900 dark:text-slate-100">
+                  <dt className="text-slate-600 dark:text-neutral-400 font-medium">Wallets</dt>
+                  <dd className="font-semibold text-slate-950 dark:text-white">
                     {walletName(expense.walletId)} → {walletName(expense.extra?.toWalletId)}
                   </dd>
                 </div>
               ) : (
                 <>
                   <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-slate-500 dark:text-slate-400">Category</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    <dt className="text-slate-600 dark:text-neutral-400 font-medium">Category</dt>
+                    <dd className="font-semibold text-slate-950 dark:text-white">
                       {categoryLabel(expense.categoryId)}
                     </dd>
                   </div>
                   <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-slate-500 dark:text-slate-400">Wallet</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    <dt className="text-slate-600 dark:text-neutral-400 font-medium">Wallet</dt>
+                    <dd className="font-semibold text-slate-950 dark:text-white">
                       {walletName(expense.walletId)}
                     </dd>
                   </div>
@@ -186,8 +186,8 @@ export function ExpenseDetailModal({
               )}
               {expense.extra?.recurringId && (
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-slate-500 dark:text-slate-400">Schedule</dt>
-                  <dd className="font-medium text-slate-900 dark:text-slate-100">Auto-generated recurring</dd>
+                  <dt className="text-slate-600 dark:text-neutral-400 font-medium">Schedule</dt>
+                  <dd className="font-semibold text-slate-950 dark:text-white">Auto-generated recurring</dd>
                 </div>
               )}
             </dl>
@@ -195,25 +195,25 @@ export function ExpenseDetailModal({
             {/* Splits */}
             {expense.type === 'expense' && splits.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                <h3 className="text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-2">
                   Split breakdown · {expense.splitMode || 'equal'}
                 </h3>
-                <div className="divide-y divide-slate-100 dark:divide-slate-800/80 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+                <div className="divide-y divide-slate-200 dark:divide-neutral-800 border-[1.5px] border-slate-300 dark:border-neutral-700 rounded-xl overflow-hidden">
                   {splits.map((sp) => (
                     <div
                       key={sp.userId}
-                      className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-slate-50/50 dark:bg-slate-900/40"
+                      className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-slate-50 dark:bg-[#171717]"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar name={sp.name} size="sm" />
-                        <span className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-neutral-100 truncate">
                           {sp.name}
                           {sp.userId === currentUser.userId && (
-                            <span className="text-xs text-slate-400 ml-1">(you)</span>
+                            <span className="text-xs font-medium text-slate-500 dark:text-neutral-400 ml-1">(you)</span>
                           )}
                         </span>
                       </div>
-                      <span className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="font-mono tabular-nums text-sm font-bold text-slate-950 dark:text-white">
                         {formatMoney(sp.amountOwed, cur)}
                       </span>
                     </div>
@@ -224,7 +224,7 @@ export function ExpenseDetailModal({
 
             {/* Comments */}
             <div>
-              <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+              <h3 className="text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-2">
                 Comments ({comments.length})
               </h3>
               {comments.length > 0 ? (
@@ -232,14 +232,14 @@ export function ExpenseDetailModal({
                   {comments.map((c) => (
                     <div key={c.commentId} className="flex items-start gap-2.5">
                       <Avatar name={c.name} size="sm" />
-                      <div className="flex-1 min-w-0 bg-slate-50 dark:bg-slate-900/70 rounded-xl px-3.5 py-2">
+                      <div className="flex-1 min-w-0 bg-slate-100 dark:bg-[#171717] border border-slate-200 dark:border-neutral-700 rounded-xl px-3.5 py-2.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          <span className="text-xs font-bold text-slate-950 dark:text-white">
                             {c.name}
                           </span>
-                          <span className="text-[11px] text-slate-400">{formatTimeAgo(c.createdAt)}</span>
+                          <span className="text-[11px] font-medium text-slate-500 dark:text-neutral-400">{formatTimeAgo(c.createdAt)}</span>
                         </div>
-                        <p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5 break-words">
+                        <p className="text-sm text-slate-800 dark:text-neutral-200 mt-0.5 break-words">
                           {c.text}
                         </p>
                       </div>
@@ -247,7 +247,7 @@ export function ExpenseDetailModal({
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">No comments yet.</p>
+                <p className="text-xs font-medium text-slate-500 dark:text-neutral-400 mb-3">No comments yet.</p>
               )}
 
               <form onSubmit={handleSendComment} className="flex items-center gap-2">
@@ -263,7 +263,7 @@ export function ExpenseDetailModal({
                   type="submit"
                   disabled={sendingComment || !commentText.trim()}
                   aria-label="Send comment"
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 disabled:opacity-40 transition-opacity shrink-0"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs disabled:opacity-40 transition-colors shrink-0"
                 >
                   <Send className="w-4 h-4" />
                 </button>
@@ -272,7 +272,7 @@ export function ExpenseDetailModal({
 
             {/* Edit / Delete actions */}
             {canEdit && (
-              <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-2.5">
+              <div className="pt-3 border-t border-slate-200 dark:border-neutral-800 flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -287,7 +287,7 @@ export function ExpenseDetailModal({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-900/70 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-sm font-semibold transition-colors"
+                  className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border-[1.5px] border-rose-300 dark:border-rose-700/80 bg-rose-50/70 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-sm font-semibold transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                   Delete
