@@ -16,19 +16,42 @@ export interface ApiError extends Error {
 
 let sessionToken = '';
 let usingJsonp = false;
-let runtimeConfig: RuntimeConfig = {
+function readWindowConfig(): RuntimeConfig | null {
+  const cfg = (typeof window !== 'undefined' ? (window as any).APP_CONFIG : null) || null;
+  if (!cfg || typeof cfg !== 'object') return null;
+  const apiUrl = String(cfg.API_URL || '').trim();
+  if (!apiUrl) return null;
+  return {
+    apiUrl,
+    mqttWsUrl: String(cfg.MQTT_WS_URL ?? 'wss://broker.emqx.io:8084/mqtt'),
+    syncPrefix: String(cfg.SYNC_PREFIX || 'splitspend/v1'),
+    pollMs: Number(cfg.POLL_MS) || 30000,
+  };
+}
+
+const initialWindowConfig = readWindowConfig();
+
+let runtimeConfig: RuntimeConfig = initialWindowConfig || {
   apiUrl: '',
   mqttWsUrl: 'wss://broker.emqx.io:8084/mqtt',
   syncPrefix: 'splitspend/v1',
   pollMs: 30000,
 };
 
-let configLoaded = false;
+let configLoaded = Boolean(initialWindowConfig?.apiUrl);
 
 export async function loadRuntimeConfig(): Promise<RuntimeConfig> {
+  const fromWindow = readWindowConfig();
+  if (fromWindow) {
+    runtimeConfig = fromWindow;
+    configLoaded = true;
+    return runtimeConfig;
+  }
+
   try {
     const res = await fetch('/api/config', { cache: 'no-store' });
-    if (res.ok) {
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
       const data = await res.json();
       runtimeConfig = {
         apiUrl: String(data.apiUrl || '').trim(),
@@ -39,7 +62,7 @@ export async function loadRuntimeConfig(): Promise<RuntimeConfig> {
       configLoaded = true;
     }
   } catch {
-    // Keep defaults
+    // Keep defaults on static hosts without /api/config
   }
   return runtimeConfig;
 }

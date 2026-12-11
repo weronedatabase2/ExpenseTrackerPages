@@ -3,4 +3,5 @@ dist
 .env
 .gas-sync-state.json
 .gas-deploy-state.json
+public/assets/aistudio/
 *.log
