@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, LogOut } from 'lucide-react';
-import { apiCall, getRuntimeConfig, isUsingJsonp } from '../lib/api';
-import { Sync } from '../lib/sync';
+import { apiCall } from '../lib/api';
 import type { User } from '../types';
 import { Avatar, inputCls, labelCls, primaryBtnCls, secondaryBtnCls, useToast } from './UI';
 
@@ -66,8 +65,6 @@ export function ProfileView({
       setSavingPw(false);
     }
   }
-
-  const cfg = getRuntimeConfig();
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -187,37 +184,6 @@ export function ProfileView({
             {savingPw ? 'Updating…' : 'Update password'}
           </button>
         </form>
-      </div>
-
-      {/* Connection info */}
-      <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xs">
-        <h2 className="font-display text-base font-bold text-slate-950 dark:text-white mb-3">
-          Backend connection
-        </h2>
-        <dl className="divide-y divide-slate-200 dark:divide-neutral-800 text-sm">
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-slate-600 dark:text-neutral-400 font-medium">Storage</dt>
-            <dd className="font-semibold text-slate-950 dark:text-white">Google Apps Script + Sheets</dd>
-          </div>
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-slate-600 dark:text-neutral-400 font-medium">Transport</dt>
-            <dd className="font-semibold text-slate-950 dark:text-white">
-              {isUsingJsonp() ? 'JSONP fallback' : 'HTTPS POST'}
-            </dd>
-          </div>
-          <div className="py-2.5 flex justify-between gap-4">
-            <dt className="text-slate-600 dark:text-neutral-400 font-medium">Real-time sync</dt>
-            <dd className="font-semibold text-slate-950 dark:text-white">
-              {Sync.isConnected() ? 'Live WebSocket connected' : 'Periodic polling'}
-            </dd>
-          </div>
-          <div className="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
-            <dt className="text-slate-600 dark:text-neutral-400 font-medium shrink-0">Web App URL</dt>
-            <dd className="font-mono text-xs font-medium text-slate-800 dark:text-neutral-200 break-all sm:text-right">
-              {cfg.apiUrl || '(not configured)'}
-            </dd>
-          </div>
-        </dl>
       </div>
     </div>
   );
