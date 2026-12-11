@@ -12,8 +12,16 @@ import {
   User as UserIcon,
   ChevronLeft,
   MoreHorizontal,
+  LogOut,
 } from 'lucide-react';
-import { apiCall, loadRuntimeConfig, setSessionToken } from './lib/api';
+import {
+  apiCall,
+  getCachedUser,
+  getSessionToken,
+  loadRuntimeConfig,
+  setCachedUser,
+  setSessionToken,
+} from './lib/api';
 import { Sync } from './lib/sync';
 import type { GroupDetail, GroupSummaryItem, GroupTab, User } from './types';
 import { Avatar, Modal, ToastProvider, useToast } from './components/UI';
@@ -122,28 +130,73 @@ function AppShell() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // SplitSpend User & Groups state
-  const [user, setUser] = useState<User | null>(null);
+  // SplitSpend User & Groups state (hydrate instantly from device-cached session)
+  const [user, setUser] = useState<User | null>(() =>
+    getSessionToken() ? getCachedUser() : null
+  );
+  const [restoringSession, setRestoringSession] = useState<boolean>(
+    () => Boolean(getSessionToken() && !getCachedUser())
+  );
   const [groups, setGroups] = useState<GroupSummaryItem[]>([]);
-  const [loadingGroups, setLoadingGroups] = useState(false);
+  const [loadingGroups, setLoadingGroups] = useState<boolean>(() => Boolean(getSessionToken()));
   const [groupsError, setGroupsError] = useState('');
   const [activeGroupMeta, setActiveGroupMeta] = useState<GroupDetail | null>(null);
   const [createGroupOpen, setCreateGroupOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
-  // Boot runtime config + real-time sync
+  // Boot runtime config + real-time sync + restore cached session
   useEffect(() => {
-    void loadRuntimeConfig().then(() => {
+    let cancelled = false;
+    void loadRuntimeConfig().then(async () => {
       Sync.init();
+      const token = getSessionToken();
+      if (!token) {
+        if (!cancelled) {
+          setRestoringSession(false);
+          setLoadingGroups(false);
+        }
+        return;
+      }
+      if (!cancelled) {
+        setLoadingGroups(true);
+        setGroupsError('');
+      }
+      try {
+        const data = await apiCall<{ user: User; groups: GroupSummaryItem[] }>('me', {});
+        if (cancelled) return;
+        if (data?.user) {
+          setUser(data.user);
+          setCachedUser(data.user);
+          setGroups(Array.isArray(data.groups) ? data.groups : []);
+          const current = parseHashRoute();
+          if (current.page === 'auth' && current.mode !== 'reset') {
+            navigate('#/groups');
+          }
+        }
+      } catch (err: any) {
+        if (cancelled) return;
+        if (err?.code !== 'UNAUTHORIZED') {
+          setGroupsError(err?.message || 'Could not refresh your session.');
+        }
+      } finally {
+        if (!cancelled) {
+          setRestoringSession(false);
+          setLoadingGroups(false);
+        }
+      }
     });
     const onUnauth = () => {
+      setSessionToken('');
       setUser(null);
       setGroups([]);
+      setActiveGroupMeta(null);
+      setRestoringSession(false);
       toast('Your session expired. Please sign in again.', 'info');
       navigate('#/login');
     };
     window.addEventListener('ss:unauthorized', onUnauth);
     return () => {
+      cancelled = true;
       window.removeEventListener('ss:unauthorized', onUnauth);
       Sync.cleanup();
     };
@@ -166,11 +219,17 @@ function AppShell() {
   const handleAuthed = useCallback(
     (authedUser: User) => {
       setUser(authedUser);
+      setCachedUser(authedUser);
       void loadGroups();
       navigate('#/groups');
     },
     [loadGroups, navigate]
   );
+
+  const handleUserUpdated = useCallback((updatedUser: User) => {
+    setUser(updatedUser);
+    setCachedUser(updatedUser);
+  }, []);
 
   const handleSignOut = useCallback(async () => {
     try {
@@ -186,7 +245,17 @@ function AppShell() {
     navigate('#/login');
   }, [navigate, toast]);
 
-  if (!user) {
+  if (restoringSession) {
+    return (
+      <div className="min-h-dvh bg-[#eef2f6] dark:bg-black text-slate-950 dark:text-neutral-50 flex items-center justify-center">
+        <div className="text-sm font-medium text-slate-600 dark:text-neutral-400">
+          Restoring your session…
+        </div>
+      </div>
+    );
+  }
+
+  if (!user || (route.page === 'auth' && route.mode === 'reset')) {
     const authMode: AuthMode = route.page === 'auth' ? route.mode : 'login';
     const resetToken = route.page === 'auth' ? route.resetToken : undefined;
     return (
@@ -362,7 +431,7 @@ function AppShell() {
             )}
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setDark((d) => !d)}
@@ -372,12 +441,21 @@ function AppShell() {
             >
               🌗
             </button>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              aria-label="Sign out"
+              title="Sign out"
+              className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-xl text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-700 dark:hover:text-red-400 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 cursor-pointer"
+            >
+              <LogOut className="w-5 h-5" />
+            </button>
           </div>
         </header>
 
         {/* Scrollable Workspace Content */}
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-24 lg:pb-10">
-          {route.page === 'groups' && (
+          {(route.page === 'groups' || route.page === 'auth') && (
             <DashboardView
               user={user}
               groups={groups}
@@ -415,7 +493,7 @@ function AppShell() {
               user={user}
               dark={dark}
               onToggleDark={() => setDark((d) => !d)}
-              onUserUpdated={setUser}
+              onUserUpdated={handleUserUpdated}
               onSignOut={handleSignOut}
             />
           )}

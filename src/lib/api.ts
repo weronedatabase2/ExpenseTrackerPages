@@ -1,7 +1,10 @@
 /**
  * Transport layer for the SplitSpend Google Apps Script Web App backend.
- * Keeps the session token strictly in memory (never localStorage/sessionStorage).
+ * Persists the session token and cached user profile in localStorage so users
+ * stay signed in across page reloads and app restarts on the same device.
  */
+
+import type { User } from '../types';
 
 export interface RuntimeConfig {
   apiUrl: string;
@@ -14,7 +17,18 @@ export interface ApiError extends Error {
   code?: string;
 }
 
-let sessionToken = '';
+const TOKEN_STORAGE_KEY = 'ss.session.token';
+const USER_STORAGE_KEY = 'ss.session.user';
+
+function readStoredToken(): string {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+let sessionToken = readStoredToken();
 let usingJsonp = false;
 function readWindowConfig(): RuntimeConfig | null {
   const cfg = (typeof window !== 'undefined' ? (window as any).APP_CONFIG : null) || null;
@@ -82,6 +96,42 @@ export function getSessionToken(): string {
 
 export function setSessionToken(next: string): void {
   sessionToken = next || '';
+  try {
+    if (sessionToken) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, sessionToken);
+    } else {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(USER_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
+export function getCachedUser(): User | null {
+  try {
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && parsed.userId && parsed.email) {
+      return parsed as User;
+    }
+  } catch {
+    // ignore corrupt/unavailable storage
+  }
+  return null;
+}
+
+export function setCachedUser(user: User | null): void {
+  try {
+    if (user) {
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(USER_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage restrictions
+  }
 }
 
 export function isUsingJsonp(): boolean {
@@ -193,7 +243,7 @@ export async function apiCall<T = any>(
     const err = envelope.error || { code: 'ERROR', message: 'Unknown error' };
     const wrapped = makeError(err.message || 'Error', err.code || 'ERROR');
     if (err.code === 'UNAUTHORIZED') {
-      sessionToken = '';
+      setSessionToken('');
       window.dispatchEvent(new CustomEvent('ss:unauthorized'));
     }
     throw wrapped;
