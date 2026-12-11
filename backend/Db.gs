@@ -35,13 +35,17 @@ var SCHEMA = {
 };
 
 var TABLE_CACHE_ = {};   // per-execution cache: tableName -> rows[]
+var SS_CACHE_ = null;    // per-execution Spreadsheet handle
+var SHEET_CACHE_ = {};   // per-execution verified Sheet handles
 
 function getSpreadsheet_() {
+  if (SS_CACHE_) return SS_CACHE_;
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty(DB_ID_PROPERTY);
   if (id) {
     try {
-      return SpreadsheetApp.openById(id);
+      SS_CACHE_ = SpreadsheetApp.openById(id);
+      return SS_CACHE_;
     } catch (err) {
       // Stale id — fall through and create a new one.
     }
@@ -53,44 +57,65 @@ function getSpreadsheet_() {
   for (var i = 1; i < sheets.length; i++) {
     ss.deleteSheet(sheets[i]);
   }
+  SS_CACHE_ = ss;
   return ss;
 }
 
+function ensureSheetHeaders_(sheet, headers, firstRowValues) {
+  var needsHeader = false;
+  for (var i = 0; i < headers.length; i++) {
+    if (!firstRowValues || firstRowValues[i] !== headers[i]) { needsHeader = true; break; }
+  }
+  if (needsHeader) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return needsHeader;
+}
+
 function getSheet_(name) {
+  if (SHEET_CACHE_[name]) return SHEET_CACHE_[name];
+  var headers = SCHEMA[name];
+  if (!headers) throw new Error('Unknown table: ' + name);
   var spreadsheet = getSpreadsheet_();
   var sheet = spreadsheet.getSheetByName(name);
   if (!sheet) {
     sheet = spreadsheet.insertSheet(name);
+    ensureSheetHeaders_(sheet, headers, null);
+  } else {
+    var current = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+    ensureSheetHeaders_(sheet, headers, current);
   }
-  var headers = SCHEMA[name];
-  if (!headers) throw new Error('Unknown table: ' + name);
-  // Ensure header row matches schema (idempotent).
-  var firstRow = sheet.getRange(1, 1, 1, headers.length);
-  var current = firstRow.getValues()[0];
-  var needsHeader = false;
-  for (var i = 0; i < headers.length; i++) {
-    if (current[i] !== headers[i]) { needsHeader = true; break; }
-  }
-  if (needsHeader) {
-    firstRow.setValues([headers]);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-  }
+  SHEET_CACHE_[name] = sheet;
   return sheet;
 }
 
-/** Read all rows of a table as objects (cached per execution). */
+/** Read all rows of a table as objects (cached per execution, single Sheets RPC read). */
 function table_(name) {
   if (TABLE_CACHE_[name]) return TABLE_CACHE_[name];
-  var sheet = getSheet_(name);
   var headers = SCHEMA[name];
+  if (!headers) throw new Error('Unknown table: ' + name);
+  var spreadsheet = getSpreadsheet_();
+  var sheet = SHEET_CACHE_[name] || spreadsheet.getSheetByName(name);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(name);
+    ensureSheetHeaders_(sheet, headers, null);
+    SHEET_CACHE_[name] = sheet;
+    TABLE_CACHE_[name] = [];
+    return TABLE_CACHE_[name];
+  }
   var lastRow = sheet.getLastRow();
   var rows = [];
-  if (lastRow >= 2) {
-    var values = sheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
-    for (var i = 0; i < values.length; i++) {
-      var row = values[i];
-      // Skip completely empty rows.
+  if (lastRow < 1) {
+    ensureSheetHeaders_(sheet, headers, null);
+  } else {
+    var allValues = sheet.getRange(1, 1, lastRow, headers.length).getValues();
+    if (!SHEET_CACHE_[name]) {
+      ensureSheetHeaders_(sheet, headers, allValues[0]);
+    }
+    for (var i = 1; i < allValues.length; i++) {
+      var row = allValues[i];
       var empty = true;
       for (var j = 0; j < row.length; j++) {
         if (row[j] !== '' && row[j] !== null) { empty = false; break; }
@@ -103,6 +128,7 @@ function table_(name) {
       rows.push(obj);
     }
   }
+  SHEET_CACHE_[name] = sheet;
   TABLE_CACHE_[name] = rows;
   return rows;
 }

@@ -31,10 +31,12 @@ function setupDatabase_() {
 
 /** Create the daily recurring-expense trigger if missing. */
 function installTriggers_() {
+  var props = PropertiesService.getScriptProperties();
   var existing = ScriptApp.getProjectTriggers();
   for (var i = 0; i < existing.length; i++) {
     if (existing[i].getHandlerFunction() === 'processRecurringDueTrigger') {
       metaSet_('triggersInstalled', true);
+      props.setProperty('TRIGGERS_INSTALLED', '1');
       return { installed: false, reason: 'already-installed' };
     }
   }
@@ -44,6 +46,7 @@ function installTriggers_() {
     .atHour(0)
     .create();
   metaSet_('triggersInstalled', true);
+  props.setProperty('TRIGGERS_INSTALLED', '1');
   return { installed: true };
 }
 
@@ -60,7 +63,12 @@ function processRecurringDueTrigger() {
 /** Best-effort auto-install on first request (never breaks the API). */
 function trySetupTriggers_() {
   try {
-    if (metaGet_('triggersInstalled', false)) return;
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty('TRIGGERS_INSTALLED') === '1') return;
+    if (metaGet_('triggersInstalled', false)) {
+      props.setProperty('TRIGGERS_INSTALLED', '1');
+      return;
+    }
     installTriggers_();
   } catch (err) {
     console.log('Auto trigger install skipped: ' + err);

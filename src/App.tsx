@@ -10,14 +10,13 @@ import {
   Users,
   Settings,
   User as UserIcon,
-  Plus,
   ChevronLeft,
   MoreHorizontal,
 } from 'lucide-react';
 import { apiCall, loadRuntimeConfig, setSessionToken } from './lib/api';
 import { Sync } from './lib/sync';
 import type { GroupDetail, GroupSummaryItem, GroupTab, User } from './types';
-import { Avatar, Modal, ToastProvider, primaryBtnCls, useToast } from './components/UI';
+import { Avatar, Modal, ToastProvider, useToast } from './components/UI';
 import { AuthViews, type AuthMode } from './components/AuthViews';
 import { DashboardView } from './components/DashboardView';
 import { GroupWorkspace } from './components/GroupWorkspace';
@@ -130,7 +129,6 @@ function AppShell() {
   const [groupsError, setGroupsError] = useState('');
   const [activeGroupMeta, setActiveGroupMeta] = useState<GroupDetail | null>(null);
   const [createGroupOpen, setCreateGroupOpen] = useState(false);
-  const [addExpenseSignal, setAddExpenseSignal] = useState(0);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   // Boot runtime config + real-time sync
@@ -374,27 +372,6 @@ function AppShell() {
             >
               🌗
             </button>
-
-            {inGroup ? (
-              <button
-                type="button"
-                onClick={() => setAddExpenseSignal((s) => s + 1)}
-                className={`${primaryBtnCls} min-h-[38px] lg:min-h-[40px] px-3.5 text-xs sm:text-sm`}
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add</span>
-                <span className="hidden sm:inline">expense</span>
-              </button>
-            ) : route.page === 'groups' ? (
-              <button
-                type="button"
-                onClick={() => setCreateGroupOpen(true)}
-                className={`${primaryBtnCls} min-h-[38px] lg:min-h-[40px] px-3.5 text-xs sm:text-sm`}
-              >
-                <Plus className="w-4 h-4" />
-                <span>New group</span>
-              </button>
-            ) : null}
           </div>
         </header>
 
@@ -421,7 +398,6 @@ function AppShell() {
               groupId={route.groupId}
               activeTab={route.tab}
               currentUser={user}
-              addSignal={addExpenseSignal}
               onChangeTab={(nextTab) =>
                 navigate(`#/group/${encodeURIComponent(route.groupId)}/${nextTab}`)
               }
