@@ -223,7 +223,7 @@ Auth.requestPasswordReset_ = function (payload) {
       expiresAt: expires,
       used: ''
     });
-    Mailer.sendPasswordReset_(email, user.name, token, Auth.frontendUrl_());
+    Mailer.sendPasswordReset_(email, user.name, token, Auth.frontendUrl_(payload.frontendUrl));
     return { ok: true };
   });
 };
@@ -264,8 +264,22 @@ Auth.resetPassword_ = function (payload) {
 /* Helpers                                                                */
 /* ------------------------------------------------------------------ */
 
-Auth.frontendUrl_ = function () {
-  var url = PropertiesService.getScriptProperties().getProperty('FRONTEND_URL');
-  if (url) return String(url).replace(/\/+$/, '');
-  return String(FRONTEND_URL_FALLBACK).replace(/\/+$/, '');
+function sanitizeFrontendUrl_(raw) {
+  if (!raw) return '';
+  var s = String(raw).trim().split('#')[0].split('?')[0].replace(/\/+$/, '');
+  if (!s) return '';
+  if (/your-frontend-url/i.test(s)) return '';
+  if (!/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[a-zA-Z0-9._~/-]*)?$/i.test(s) &&
+      !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[a-zA-Z0-9._~/-]*)?$/i.test(s)) {
+    return '';
+  }
+  return s;
+}
+
+Auth.frontendUrl_ = function (requestedUrl) {
+  var fromClient = sanitizeFrontendUrl_(requestedUrl);
+  if (fromClient) return fromClient;
+  var fromProp = sanitizeFrontendUrl_(PropertiesService.getScriptProperties().getProperty('FRONTEND_URL'));
+  if (fromProp) return fromProp;
+  return sanitizeFrontendUrl_(FRONTEND_URL_FALLBACK);
 };

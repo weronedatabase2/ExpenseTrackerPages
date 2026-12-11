@@ -30,10 +30,12 @@ export function AuthViews({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [forgotSent, setForgotSent] = useState(false);
+  const [manualResetCode, setManualResetCode] = useState('');
 
   const resetFormState = (nextHash: string) => {
     setError('');
     setForgotSent(false);
+    setManualResetCode('');
     onNavigate(nextHash);
   };
 
@@ -89,7 +91,13 @@ export function AuthViews({
     setError('');
     setBusy(true);
     try {
-      await apiCall('requestPasswordReset', { email: email.trim() });
+      const frontendUrl = `${window.location.origin}${window.location.pathname
+        .replace(/\/index\.html$/i, '')
+        .replace(/\/+$/, '')}`;
+      await apiCall('requestPasswordReset', {
+        email: email.trim(),
+        frontendUrl,
+      });
       setForgotSent(true);
     } catch (err: any) {
       setError(err?.message || 'Could not request password reset.');
@@ -359,18 +367,49 @@ export function AuthViews({
             {mode === 'forgot' && (
               <div className="mt-6">
                 {forgotSent ? (
-                  <div className="text-center py-4 space-y-3">
-                    <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-                      <CheckCircle2 className="w-6 h-6" />
+                  <div className="py-3 space-y-4">
+                    <div className="text-center space-y-2.5">
+                      <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                        <CheckCircle2 className="w-6 h-6" />
+                      </div>
+                      <h2 className="text-base font-semibold text-slate-900 dark:text-white">Check your inbox</h2>
+                      <p className="text-sm text-slate-500 dark:text-neutral-400">
+                        If an account exists for that email, a reset link and code are on the way (expires in 30 minutes).
+                      </p>
                     </div>
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-white">Check your inbox</h2>
-                    <p className="text-sm text-slate-500 dark:text-neutral-400">
-                      If an account exists for that email, a reset link is on its way and expires in 30 minutes.
-                    </p>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const code = manualResetCode.trim();
+                        if (code) onNavigate(`#/reset/${encodeURIComponent(code)}`);
+                      }}
+                      className="pt-3 border-t border-slate-200 dark:border-neutral-800 space-y-2.5"
+                    >
+                      <label htmlFor="fp-code" className={labelCls}>
+                        Have a reset code? Paste it here
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          id="fp-code"
+                          type="text"
+                          value={manualResetCode}
+                          onChange={(e) => setManualResetCode(e.target.value)}
+                          placeholder="Paste reset code from email"
+                          className={`${inputCls} font-mono text-xs`}
+                        />
+                        <button
+                          type="submit"
+                          disabled={!manualResetCode.trim()}
+                          className={`${primaryBtnCls} shrink-0`}
+                        >
+                          Continue
+                        </button>
+                      </div>
+                    </form>
                     <button
                       type="button"
                       onClick={() => resetFormState('#/login')}
-                      className={`${primaryBtnCls} w-full mt-2`}
+                      className="w-full text-center text-sm font-medium text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white pt-1"
                     >
                       Back to sign in
                     </button>
