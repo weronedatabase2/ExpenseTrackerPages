@@ -17,19 +17,21 @@ window.APP_CONFIG = {
   // 'https://script.google.com/macros/s/AKfycb.../exec'
   API_URL: 'https://script.google.com/macros/s/AKfycbyKydjYaXs4yb5xjh3qTzrIQdUar3aHYL-2J3yVpxsQWcDMPtW3VfKX5rzQ2FOWcs4A/exec',
 
-  // Real-time sync uses MQTT over WebSocket (free public EMQX broker — no
-  // signup required). The per-group secret topic keeps other people's data
-  // private in practice. Set to '' to disable WebSockets (polling fallback
-  // still works).
+  // Real-time sync uses native WebSockets (MQTT 3.1.1 over WSS) with automatic
+  // multi-broker failover so live group updates work identically on both
+  // GitHub Pages and AI Studio (and across both hosts simultaneously).
+  // The per-group 24-char syncSecret isolates each group's channel.
+  // Set MQTT_WS_URLS to [] and MQTT_WS_URL to '' to use polling fallback only.
   MQTT_WS_URL: 'wss://broker.emqx.io:8084/mqtt',
+  MQTT_WS_URLS: [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt',
+    'wss://test.mosquitto.org:8081/mqtt',
+  ],
   SYNC_PREFIX: 'splitspend/v1',
 
-  // Polling fallback interval (ms) — used when WebSockets are unavailable.
+  // Polling fallback interval (ms) — backs off automatically when WebSockets are connected.
   POLL_MS: 30000,
-
-  // CDN dependencies (loaded lazily; app degrades gracefully if blocked).
-  CHART_JS_URL: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
-  MQTT_JS_URL: 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'
 };
 
 /** Currency picker list (matches the backend Money.CURRENCIES list). */

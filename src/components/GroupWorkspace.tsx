@@ -78,7 +78,10 @@ import {
 } from './UI';
 import { ExpenseFormModal } from './ExpenseFormModal';
 import { ExpenseDetailModal } from './ExpenseDetailModal';
-import { ReportsTab } from './ReportsTab';
+
+const ReportsTab = React.lazy(() =>
+  import('./ReportsTab').then((m) => ({ default: m.ReportsTab }))
+);
 
 interface GroupWorkspaceProps {
   groupId: string;
@@ -275,6 +278,7 @@ export function GroupWorkspace({
   const [catBusy, setCatBusy] = useState(false);
 
   const loadSeqRef = useRef(0);
+  const gsDirtyRef = useRef(false);
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
 
@@ -360,9 +364,12 @@ export function GroupWorkspace({
         if (bundle.budgets) {
           setBudgets(bundle.budgets);
         }
-        setGsName(bundle.detail.group.name);
-        setGsType(bundle.detail.group.type);
-        setGsCurrency(bundle.detail.group.currency);
+        Sync.recordVersion(groupId, bundle.detail.version);
+        if (!gsDirtyRef.current) {
+          setGsName(bundle.detail.group.name);
+          setGsType(bundle.detail.group.type);
+          setGsCurrency(bundle.detail.group.currency);
+        }
         onGroupLoaded?.(bundle.detail);
         setLoading(false);
 
@@ -382,6 +389,12 @@ export function GroupWorkspace({
         }
       } catch (err: any) {
         if (loadSeqRef.current !== seq) return;
+        if (err?.code === 'FORBIDDEN' || err?.code === 'NOT_FOUND') {
+          removeCachedGroupBundle(currentUser.userId, groupId);
+          toast('You no longer have access to this group.', 'info');
+          void onGroupDeleted();
+          return;
+        }
         setError(err?.message || 'Failed to load group.');
         setLoading(false);
       }
@@ -415,6 +428,7 @@ export function GroupWorkspace({
     setFilterCategory('');
     setFilterPayer('');
     setFilterQuery('');
+    gsDirtyRef.current = false;
     if (cached?.detail) {
       setGsName(cached.detail.group.name);
       setGsType(cached.detail.group.type);
@@ -444,33 +458,37 @@ export function GroupWorkspace({
     loadActivityTab,
   ]);
 
-  // Real-time sync subscription (only after syncSecret is loaded!)
+  // Ensure the active group is subscribed as soon as its syncSecret is loaded
+  // (App.tsx keeps all user groups subscribed across navigation)
   useEffect(() => {
     const secret = groupDetail?.group?.syncSecret;
     if (!secret) return;
     Sync.follow(groupId, secret);
-    return () => {
-      Sync.unfollow(groupId);
-    };
   }, [groupId, groupDetail?.group?.syncSecret]);
 
-  // Reload on real-time change events
+  // Reload on real-time change events from other users / tabs
   useEffect(() => {
     let timer: number | null = null;
     const onChange = (ev: Event) => {
       const detail = (ev as CustomEvent).detail;
       if (detail?.groupId !== groupId) return;
+      if (detail?.action === 'group.deleted') {
+        removeCachedGroupBundle(currentUser.userId, groupId);
+        toast('This group was deleted by its owner.', 'info');
+        void onGroupDeleted();
+        return;
+      }
       if (timer) window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         void loadAll({ silent: true });
-      }, 350);
+      }, 300);
     };
     window.addEventListener('ss:change', onChange);
     return () => {
       window.removeEventListener('ss:change', onChange);
       if (timer) window.clearTimeout(timer);
     };
-  }, [groupId, loadAll]);
+  }, [groupId, currentUser.userId, loadAll, onGroupDeleted, toast]);
 
   // Report month switch
   async function handleChangeReportMonth(nextMonth: string) {
@@ -740,9 +758,19 @@ export function GroupWorkspace({
   }
 
   async function handleRegenerateInvite() {
+    const prevSecret = groupDetail?.group?.syncSecret;
     try {
-      await apiCall('regenerateInvite', { groupId });
+      const res = await apiCall<{ inviteCode: string; syncSecret?: string }>('regenerateInvite', {
+        groupId,
+      });
       toast('New invite code generated', 'success');
+      // Notify currently connected peers on the previous channel so they refresh and pick up the new secret
+      if (prevSecret) {
+        Sync.publish(groupId, { action: 'group.invite_reset' }, currentUser.name, prevSecret);
+      }
+      if (res?.syncSecret) {
+        Sync.follow(groupId, res.syncSecret);
+      }
       setConfirmRegenInvite(false);
       await loadAll({ silent: true });
     } catch (err: any) {
@@ -759,14 +787,16 @@ export function GroupWorkspace({
           userId: confirmMemberAction.userId,
         });
         toast(`Removed ${confirmMemberAction.name}`, 'success');
+        Sync.publish(groupId, { action: 'member.removed' }, currentUser.name);
       } else {
         await apiCall('transferOwnership', {
           groupId,
+          userId: confirmMemberAction.userId,
           newOwnerId: confirmMemberAction.userId,
         });
         toast(`Ownership transferred to ${confirmMemberAction.name}`, 'success');
+        Sync.publish(groupId, { action: 'ownership.transferred' }, currentUser.name);
       }
-      Sync.publish(groupId, { action: 'member.updated' }, currentUser.name);
       setConfirmMemberAction(null);
       await loadAll({ silent: true });
     } catch (err: any) {
@@ -781,11 +811,14 @@ export function GroupWorkspace({
     try {
       if (confirmLeaveOrDelete === 'leave') {
         await apiCall('leaveGroup', { groupId });
+        Sync.publish(groupId, { action: 'member.left' }, currentUser.name);
         toast('You left the group', 'info');
       } else {
         await apiCall('deleteGroup', { groupId });
+        Sync.publish(groupId, { action: 'group.deleted' }, currentUser.name);
         toast('Group permanently deleted', 'success');
       }
+      Sync.unfollow(groupId);
       removeCachedGroupBundle(currentUser.userId, groupId);
       setConfirmLeaveOrDelete(null);
       await onGroupDeleted();
@@ -807,6 +840,7 @@ export function GroupWorkspace({
         type: gsType,
         currency: gsCurrency,
       });
+      gsDirtyRef.current = false;
       toast('Group settings saved', 'success');
       Sync.publish(groupId, { action: 'group.updated' }, currentUser.name);
       await loadAll({ silent: true });
@@ -852,6 +886,7 @@ export function GroupWorkspace({
   async function handleToggleRecurring(recurringId: string) {
     try {
       await apiCall('toggleRecurring', { recurringId });
+      Sync.publish(groupId, { action: 'recurring.updated' }, currentUser.name);
       await loadAll({ silent: true });
     } catch (err: any) {
       toast(err?.message || 'Could not update rule', 'error');
@@ -862,6 +897,7 @@ export function GroupWorkspace({
     try {
       await apiCall('deleteRecurring', { recurringId });
       toast('Recurring rule removed', 'success');
+      Sync.publish(groupId, { action: 'recurring.deleted' }, currentUser.name);
       await loadAll({ silent: true });
     } catch (err: any) {
       toast(err?.message || 'Could not delete rule', 'error');
@@ -879,7 +915,10 @@ export function GroupWorkspace({
           : 'No recurring expenses are due today',
         count > 0 ? 'success' : 'info'
       );
-      if (count > 0) await loadAll({ silent: true });
+      if (count > 0) {
+        Sync.publish(groupId, { action: 'expense.changed' }, currentUser.name);
+        await loadAll({ silent: true });
+      }
     } catch (err: any) {
       toast(err?.message || 'Could not run recurring expenses', 'error');
     } finally {
@@ -899,6 +938,9 @@ export function GroupWorkspace({
         groupId: catScope === 'group' ? groupId : undefined,
       });
       toast('Category created', 'success');
+      if (catScope === 'group') {
+        Sync.publish(groupId, { action: 'category.changed' }, currentUser.name);
+      }
       setCatModalOpen(false);
       setCatName('');
       await loadAll({ silent: true });
@@ -913,6 +955,7 @@ export function GroupWorkspace({
     try {
       await apiCall('deleteCategory', { categoryId });
       toast('Category deleted', 'success');
+      Sync.publish(groupId, { action: 'category.changed' }, currentUser.name);
       await loadAll({ silent: true });
     } catch (err: any) {
       toast(err?.message || 'Could not delete category', 'error');
@@ -1483,14 +1526,22 @@ export function GroupWorkspace({
 
       {/* ===================== TAB: REPORTS ===================== */}
       {activeTab === 'reports' && (
-        <ReportsTab
-          groupId={groupId}
-          currentUser={currentUser}
-          summary={summary}
-          selectedMonth={reportMonth}
-          loading={loadingSummary}
-          onChangeMonth={handleChangeReportMonth}
-        />
+        <React.Suspense
+          fallback={
+            <div className="bg-white dark:bg-[#0d0d0d] border border-slate-300/90 dark:border-neutral-800 rounded-2xl shadow-xs overflow-hidden">
+              <SkeletonList rows={5} />
+            </div>
+          }
+        >
+          <ReportsTab
+            groupId={groupId}
+            currentUser={currentUser}
+            summary={summary}
+            selectedMonth={reportMonth}
+            loading={loadingSummary}
+            onChangeMonth={handleChangeReportMonth}
+          />
+        </React.Suspense>
       )}
 
       {/* ===================== TAB: BUDGETS ===================== */}
@@ -1977,7 +2028,10 @@ export function GroupWorkspace({
                     maxLength={80}
                     disabled={!isOwner}
                     value={gsName}
-                    onChange={(e) => setGsName(e.target.value)}
+                    onChange={(e) => {
+                      gsDirtyRef.current = true;
+                      setGsName(e.target.value);
+                    }}
                     className={inputCls}
                   />
                 </div>
@@ -1989,7 +2043,10 @@ export function GroupWorkspace({
                     id="gs-type"
                     disabled={!isOwner}
                     value={gsType}
-                    onChange={(e) => setGsType(e.target.value as GroupType)}
+                    onChange={(e) => {
+                      gsDirtyRef.current = true;
+                      setGsType(e.target.value as GroupType);
+                    }}
                     className={inputCls}
                   >
                     <option value="family">Family</option>
@@ -2006,7 +2063,10 @@ export function GroupWorkspace({
                     id="gs-cur"
                     disabled={!isOwner}
                     value={gsCurrency}
-                    onChange={(e) => setGsCurrency(e.target.value)}
+                    onChange={(e) => {
+                      gsDirtyRef.current = true;
+                      setGsCurrency(e.target.value);
+                    }}
                     className={inputCls}
                   >
                     {MONEY_CURRENCIES.map((c) => (

@@ -72,9 +72,36 @@ export function ExpenseFormModal({
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // Initialize form whenever modal opens or target expense changes
+  // Track open/expense identity so background live updates to groupDetail
+  // NEVER wipe out the user's unsaved form inputs while typing.
+  const initKeyRef = React.useRef<string | null>(null);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      initKeyRef.current = null;
+      return;
+    }
+    const targetKey = `${expense?.expenseId || 'new'}:${initialType}`;
+    if (initKeyRef.current === targetKey) {
+      // Non-destructively append any newly joined members without touching user edits
+      setParticipants((prev) => {
+        const existingIds = new Set(prev.map((p) => p.userId));
+        const additions = members
+          .filter((m) => !existingIds.has(m.userId))
+          .map((m) => ({
+            userId: m.userId,
+            name: m.name,
+            included: false,
+            amount: '',
+            percent: '',
+            shares: '1',
+          }));
+        return additions.length ? [...prev, ...additions] : prev;
+      });
+      return;
+    }
+    initKeyRef.current = targetKey;
+
     setError('');
     setConfirmDeleteOpen(false);
 
@@ -112,6 +139,7 @@ export function ExpenseFormModal({
           expenseId: expense.expenseId,
         })
           .then((detail) => {
+            if (initKeyRef.current !== targetKey) return;
             const splits = detail.splits || [];
             if (!splits.length) return;
             const splitMap = new Map(splits.map((s) => [String(s.userId), Number(s.amountOwed) || 0]));
@@ -355,7 +383,11 @@ export function ExpenseFormModal({
         }
       }
 
-      Sync.publish(groupDetail.group.groupId, { action: 'expense.changed' }, currentUser.name);
+      Sync.publish(
+        groupDetail.group.groupId,
+        { action: 'expense.changed', expenseId: expense?.expenseId },
+        currentUser.name
+      );
       onClose();
       await onSaved();
     } catch (err: any) {
@@ -371,7 +403,11 @@ export function ExpenseFormModal({
     try {
       await apiCall('deleteExpense', { expenseId: expense.expenseId });
       toast('Entry deleted', 'success');
-      Sync.publish(groupDetail.group.groupId, { action: 'expense.deleted' }, currentUser.name);
+      Sync.publish(
+        groupDetail.group.groupId,
+        { action: 'expense.deleted', expenseId: expense.expenseId },
+        currentUser.name
+      );
       setConfirmDeleteOpen(false);
       onClose();
       await onSaved();

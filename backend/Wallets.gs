@@ -242,12 +242,14 @@ Wallets.setBudget_ = function (payload, user) {
 
 Wallets.deleteBudget_ = function (payload, user) {
   var budgetId = requireString_(payload.budgetId, 'budgetId');
-  var rows = query_('Budgets', function (b) { return String(b.budgetId) === budgetId; });
-  if (!rows.length) throw apiError_('NOT_FOUND', 'Budget not found.');
-  Groups.assertMember_(rows[0].groupId, user.userId);
-  delete_('Budgets', budgetId);
-  bumpVersion_(rows[0].groupId);
-  return { ok: true };
+  return withLock_(function () {
+    var rows = query_('Budgets', function (b) { return String(b.budgetId) === budgetId; });
+    if (!rows.length) throw apiError_('NOT_FOUND', 'Budget not found.');
+    Groups.assertMember_(rows[0].groupId, user.userId);
+    delete_('Budgets', budgetId);
+    bumpVersion_(rows[0].groupId);
+    return { ok: true };
+  });
 };
 
 /* ------------------------------------------------------------------ */
@@ -305,23 +307,27 @@ Wallets.addRecurring_ = function (payload, user) {
 
 Wallets.deleteRecurring_ = function (payload, user) {
   var recurringId = requireString_(payload.recurringId, 'recurringId');
-  var rows = query_('Recurring', function (r) { return String(r.recurringId) === recurringId; });
-  if (!rows.length) throw apiError_('NOT_FOUND', 'Recurring template not found.');
-  Groups.assertMember_(rows[0].groupId, user.userId);
-  delete_('Recurring', recurringId);
-  bumpVersion_(rows[0].groupId);
-  return { ok: true };
+  return withLock_(function () {
+    var rows = query_('Recurring', function (r) { return String(r.recurringId) === recurringId; });
+    if (!rows.length) throw apiError_('NOT_FOUND', 'Recurring template not found.');
+    Groups.assertMember_(rows[0].groupId, user.userId);
+    delete_('Recurring', recurringId);
+    bumpVersion_(rows[0].groupId);
+    return { ok: true };
+  });
 };
 
 Wallets.toggleRecurring_ = function (payload, user) {
   var recurringId = requireString_(payload.recurringId, 'recurringId');
-  var rows = query_('Recurring', function (r) { return String(r.recurringId) === recurringId; });
-  if (!rows.length) throw apiError_('NOT_FOUND', 'Recurring template not found.');
-  Groups.assertMember_(rows[0].groupId, user.userId);
-  var active = rows[0].active !== '' ? '' : '1';
-  update_('Recurring', recurringId, { active: active });
-  bumpVersion_(rows[0].groupId);
-  return { active: active === '1' };
+  return withLock_(function () {
+    var rows = query_('Recurring', function (r) { return String(r.recurringId) === recurringId; });
+    if (!rows.length) throw apiError_('NOT_FOUND', 'Recurring template not found.');
+    Groups.assertMember_(rows[0].groupId, user.userId);
+    var active = rows[0].active !== '' ? '' : '1';
+    update_('Recurring', recurringId, { active: active });
+    bumpVersion_(rows[0].groupId);
+    return { active: active === '1' };
+  });
 };
 
 /**

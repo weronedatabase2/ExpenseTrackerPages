@@ -21,6 +21,13 @@ function githubPagesAssetsPlugin() {
 
       // Disable Jekyll processing on GitHub Pages
       fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf8');
+
+      // Provide SPA fallback 404.html so GitHub Pages subpath deep-links boot cleanly
+      const srcIndex = path.join(distDir, 'index.html');
+      const dst404 = path.join(distDir, '404.html');
+      if (fs.existsSync(srcIndex)) {
+        fs.copyFileSync(srcIndex, dst404);
+      }
     },
   };
 }
@@ -75,8 +82,8 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-        globIgnores: ['**/config.js', '**/gas-sync-guide.html'],
-        navigateFallbackDenylist: [/^\/api\//, /\/config\.js$/],
+        globIgnores: ['**/config.js', '**/gas-sync-guide.html', '**/404.html'],
+        navigateFallbackDenylist: [/^\/api\//, /^\/ws\b/, /\/config\.js$/, /\/gas-sync-guide\.html$/],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/script\.(google|googleusercontent)\.com\/.*/i,
@@ -121,8 +128,7 @@ export default defineConfig({
         ],
       },
       devOptions: {
-        enabled: true,
-        type: 'module',
+        enabled: false,
       },
     }),
     githubPagesAssetsPlugin(),
@@ -137,5 +143,23 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    target: 'es2020',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor')) {
+            return 'vendor-charts';
+          }
+          if (id.includes('lucide-react')) {
+            return 'vendor-icons';
+          }
+          if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) {
+            return 'vendor-react';
+          }
+        },
+      },
+    },
   },
 });

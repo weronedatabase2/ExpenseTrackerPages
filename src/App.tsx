@@ -210,6 +210,7 @@ function AppShell() {
       }
     });
     const onUnauth = () => {
+      Sync.unfollowAll();
       clearUserCaches();
       setSessionToken('');
       setUser(null);
@@ -228,8 +229,8 @@ function AppShell() {
   }, [navigate, toast, warmLikelyGroup]);
 
   // Groups loading
-  const loadGroups = useCallback(async () => {
-    setLoadingGroups(true);
+  const loadGroups = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoadingGroups(true);
     setGroupsError('');
     try {
       const data = await apiCall<GroupSummaryItem[]>('listMyGroups', {});
@@ -238,11 +239,55 @@ function AppShell() {
       const u = getCachedUser();
       if (u?.userId) setCachedGroups(u.userId, list);
     } catch (err: any) {
-      setGroupsError(err?.message || 'Could not load groups.');
+      if (!opts?.silent) setGroupsError(err?.message || 'Could not load groups.');
     } finally {
-      setLoadingGroups(false);
+      if (!opts?.silent) setLoadingGroups(false);
     }
   }, []);
+
+  // Follow ALL user groups on WebSocket transports so live updates arrive
+  // even while on the Dashboard or switching between groups
+  useEffect(() => {
+    if (!user) {
+      Sync.unfollowAll();
+      return;
+    }
+    Sync.followAll(groups);
+  }, [user, groups]);
+
+  // Silently refresh group list when remote group/membership changes arrive
+  useEffect(() => {
+    if (!user) return;
+    let timer: number | null = null;
+    const GROUP_LIST_ACTIONS = new Set([
+      'group.updated',
+      'group.deleted',
+      'group.invite_reset',
+      'member.joined',
+      'member.added',
+      'member.removed',
+      'member.left',
+      'member.updated',
+      'ownership.transferred',
+    ]);
+    const onChange = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      if (!detail) return;
+      const shouldRefresh =
+        (detail.action && GROUP_LIST_ACTIONS.has(String(detail.action))) ||
+        (detail.source === 'poll' && route.page === 'groups');
+      if (!shouldRefresh) return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        void loadGroups({ silent: true });
+      }, 400);
+    };
+    window.addEventListener('ss:change', onChange);
+    return () => {
+      window.removeEventListener('ss:change', onChange);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [user, route.page, loadGroups]);
 
   const handleAuthed = useCallback(
     (authedUser: User, initialGroups?: GroupSummaryItem[]) => {
@@ -274,6 +319,7 @@ function AppShell() {
     } catch {
       // ignore
     }
+    Sync.unfollowAll();
     clearUserCaches(user?.userId);
     setSessionToken('');
     setUser(null);

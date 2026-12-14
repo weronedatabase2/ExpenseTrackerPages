@@ -85,7 +85,10 @@ export function DashboardView({
       setCgName('');
       onCloseCreate();
       toast('Group created', 'success');
-      Sync.publish(data.group.groupId, { action: 'group.created' }, user.name);
+      if (data.group.syncSecret) {
+        Sync.follow(data.group.groupId, data.group.syncSecret);
+      }
+      Sync.publish(data.group.groupId, { action: 'group.created' }, user.name, data.group.syncSecret);
       await onRefresh();
       onSelectGroup(data.group.groupId);
     } catch (err: any) {
@@ -100,12 +103,16 @@ export function DashboardView({
     setJnError('');
     setJnBusy(true);
     try {
-      const data = await apiCall<{ group: GroupSummaryItem }>('joinGroup', {
+      const data = await apiCall<{ group: GroupSummaryItem; joined?: boolean }>('joinGroup', {
         inviteCode: jnCode.trim().toUpperCase(),
       });
       setJnCode('');
       setJoinOpen(false);
       toast(`Joined "${data.group.name}"`, 'success');
+      if (data.group.syncSecret) {
+        Sync.follow(data.group.groupId, data.group.syncSecret);
+        Sync.publish(data.group.groupId, { action: 'member.joined' }, user.name, data.group.syncSecret);
+      }
       await onRefresh();
       onSelectGroup(data.group.groupId);
     } catch (err: any) {

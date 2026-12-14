@@ -35,35 +35,76 @@ export function ExpenseDetailModal({
 
   const cur = groupDetail.group.currency;
 
+  const loadDetail = React.useCallback(
+    async (targetId: string, silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const data = await apiCall<{
+          expense: Expense;
+          splits: ExpenseSplit[];
+          comments: ExpenseComment[];
+        }>('getExpense', {
+          expenseId: targetId,
+        });
+        setExpense(data.expense);
+        setSplits(data.splits || []);
+        setComments(data.comments || []);
+      } catch (err: any) {
+        if (err?.code === 'NOT_FOUND') {
+          toast('This entry was deleted by another member.', 'info');
+          onClose();
+          return;
+        }
+        if (!silent) {
+          toast(err?.message || 'Could not load expense details', 'error');
+          onClose();
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [onClose, toast]
+  );
+
   useEffect(() => {
     if (!expenseId) {
       setExpense(null);
       return;
     }
-    let cancelled = false;
-    setLoading(true);
     setConfirmDelete(false);
-    apiCall<{ expense: Expense; splits: ExpenseSplit[]; comments: ExpenseComment[] }>('getExpense', {
-      expenseId,
-    })
-      .then((data) => {
-        if (cancelled) return;
-        setExpense(data.expense);
-        setSplits(data.splits || []);
-        setComments(data.comments || []);
-      })
-      .catch((err: any) => {
-        if (cancelled) return;
-        toast(err?.message || 'Could not load expense details', 'error');
+    void loadDetail(expenseId, false);
+  }, [expenseId, loadDetail]);
+
+  // Live-update open expense details & comments when another member edits or comments
+  useEffect(() => {
+    if (!expenseId) return;
+    let timer: number | null = null;
+    const onChange = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      if (detail?.groupId !== groupDetail.group.groupId) return;
+      if (detail?.action === 'expense.deleted' && detail?.expenseId === expenseId) {
+        toast('This entry was deleted by another member.', 'info');
         onClose();
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
+        return;
+      }
+      if (
+        detail?.expenseId &&
+        detail.expenseId !== expenseId &&
+        detail?.action === 'comment.added'
+      ) {
+        return;
+      }
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        void loadDetail(expenseId, true);
+      }, 250);
     };
-  }, [expenseId, onClose, toast]);
+    window.addEventListener('ss:change', onChange);
+    return () => {
+      window.removeEventListener('ss:change', onChange);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [expenseId, groupDetail.group.groupId, loadDetail, onClose, toast]);
 
   function memberName(uid: string) {
     return groupDetail.members.find((m) => m.userId === uid)?.name || '(removed)';
@@ -90,8 +131,14 @@ export function ExpenseDetailModal({
         text,
       });
       setCommentText('');
-      setComments((prev) => [...prev, res.comment]);
-      Sync.publish(groupDetail.group.groupId, { action: 'comment.added' }, currentUser.name);
+      setComments((prev) =>
+        prev.some((c) => c.commentId === res.comment.commentId) ? prev : [...prev, res.comment]
+      );
+      Sync.publish(
+        groupDetail.group.groupId,
+        { action: 'comment.added', expenseId: expense.expenseId },
+        currentUser.name
+      );
     } catch (err: any) {
       toast(err?.message || 'Could not post comment', 'error');
     } finally {
@@ -105,7 +152,11 @@ export function ExpenseDetailModal({
     try {
       await apiCall('deleteExpense', { expenseId: expense.expenseId });
       toast('Entry deleted', 'success');
-      Sync.publish(groupDetail.group.groupId, { action: 'expense.deleted' }, currentUser.name);
+      Sync.publish(
+        groupDetail.group.groupId,
+        { action: 'expense.deleted', expenseId: expense.expenseId },
+        currentUser.name
+      );
       setConfirmDelete(false);
       onClose();
       await onDeleted();

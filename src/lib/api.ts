@@ -20,6 +20,8 @@ import type { User } from '../types';
 export interface RuntimeConfig {
   apiUrl: string;
   mqttWsUrl: string;
+  mqttWsUrls: string[];
+  localWsPath: string;
   syncPrefix: string;
   pollMs: number;
 }
@@ -27,6 +29,12 @@ export interface RuntimeConfig {
 export interface ApiError extends Error {
   code?: string;
 }
+
+const DEFAULT_MQTT_WS_URLS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt',
+];
 
 const TOKEN_STORAGE_KEY = 'ss.session.token';
 const USER_STORAGE_KEY = 'ss.session.user';
@@ -68,14 +76,35 @@ function readStoredToken(): string {
 let sessionToken = readStoredToken();
 let lastTransportUsed: 'post' | 'jsonp' = 'post';
 
+function parseMqttUrls(cfg: any): string[] {
+  if (Array.isArray(cfg?.MQTT_WS_URLS)) {
+    return cfg.MQTT_WS_URLS.map((u: unknown) => String(u || '').trim()).filter(Boolean);
+  }
+  if (Array.isArray(cfg?.mqttWsUrls)) {
+    return cfg.mqttWsUrls.map((u: unknown) => String(u || '').trim()).filter(Boolean);
+  }
+  const single =
+    cfg?.MQTT_WS_URL !== undefined
+      ? String(cfg.MQTT_WS_URL || '').trim()
+      : cfg?.mqttWsUrl !== undefined
+        ? String(cfg.mqttWsUrl || '').trim()
+        : null;
+  if (single === '') return [];
+  if (single) return [single];
+  return DEFAULT_MQTT_WS_URLS;
+}
+
 function readWindowConfig(): RuntimeConfig | null {
   const cfg = (typeof window !== 'undefined' ? (window as any).APP_CONFIG : null) || null;
   if (!cfg || typeof cfg !== 'object') return null;
   const apiUrl = String(cfg.API_URL || '').trim();
   if (!apiUrl) return null;
+  const mqttWsUrls = parseMqttUrls(cfg);
   return {
     apiUrl,
-    mqttWsUrl: String(cfg.MQTT_WS_URL ?? 'wss://broker.emqx.io:8084/mqtt'),
+    mqttWsUrl: mqttWsUrls[0] || '',
+    mqttWsUrls,
+    localWsPath: String(cfg.LOCAL_WS_PATH || '').trim(),
     syncPrefix: String(cfg.SYNC_PREFIX || 'splitspend/v1'),
     pollMs: Number(cfg.POLL_MS) || 30000,
   };
@@ -85,7 +114,9 @@ const initialWindowConfig = readWindowConfig();
 
 let runtimeConfig: RuntimeConfig = initialWindowConfig || {
   apiUrl: '',
-  mqttWsUrl: 'wss://broker.emqx.io:8084/mqtt',
+  mqttWsUrl: DEFAULT_MQTT_WS_URLS[0],
+  mqttWsUrls: DEFAULT_MQTT_WS_URLS,
+  localWsPath: '',
   syncPrefix: 'splitspend/v1',
   pollMs: 30000,
 };
@@ -108,9 +139,12 @@ export async function loadRuntimeConfig(): Promise<RuntimeConfig> {
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
         const data = await res.json();
+        const mqttWsUrls = parseMqttUrls(data);
         runtimeConfig = {
           apiUrl: String(data.apiUrl || '').trim(),
-          mqttWsUrl: String(data.mqttWsUrl || 'wss://broker.emqx.io:8084/mqtt'),
+          mqttWsUrl: mqttWsUrls[0] || '',
+          mqttWsUrls,
+          localWsPath: String(data.localWsPath || '').trim(),
           syncPrefix: String(data.syncPrefix || 'splitspend/v1'),
           pollMs: Number(data.pollMs) || 30000,
         };

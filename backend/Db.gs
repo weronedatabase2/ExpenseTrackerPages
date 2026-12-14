@@ -464,8 +464,13 @@ function metaSet_(key, value) {
   });
 }
 
-/** Bump the per-group data version so polling clients notice changes. */
+/** Bump the per-group data version monotonically so concurrent clients never miss updates. */
 function bumpVersion_(groupId) {
-  var key = 'v:' + groupId;
-  metaSet_(key, Date.now());
+  return withLock_(function () {
+    var key = 'v:' + groupId;
+    var prev = Number(metaGet_(key, 0)) || 0;
+    var next = Math.max(prev + 1, Date.now());
+    metaSet_(key, next);
+    return next;
+  });
 }

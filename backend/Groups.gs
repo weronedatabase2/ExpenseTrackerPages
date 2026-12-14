@@ -308,35 +308,37 @@ Groups.addMemberByEmail_ = function (payload, user) {
 
 Groups.regenerateInvite_ = function (payload, user) {
   var groupId = requireString_(payload.groupId, 'groupId');
-  Groups.assertMember_(groupId, user.userId);
-  var group = Groups.groupOf_(groupId);
-  if (!group) throw apiError_('NOT_FOUND', 'Group not found.');
-  if (String(group.ownerId) !== String(user.userId)) {
-    throw apiError_('FORBIDDEN', 'Only the group owner can regenerate the invite code.');
-  }
   return withLock_(function () {
+    Groups.assertMember_(groupId, user.userId);
+    var group = Groups.groupOf_(groupId);
+    if (!group) throw apiError_('NOT_FOUND', 'Group not found.');
+    if (String(group.ownerId) !== String(user.userId)) {
+      throw apiError_('FORBIDDEN', 'Only the group owner can regenerate the invite code.');
+    }
+    var nextCode = randomCode_(6);
+    var nextSecret = randomCode_(24, 'abcdefghijklmnopqrstuvwxyz0123456789');
     update_('Groups', groupId, {
-      inviteCode: randomCode_(6),
-      syncSecret: randomCode_(24, 'abcdefghijklmnopqrstuvwxyz0123456789')
+      inviteCode: nextCode,
+      syncSecret: nextSecret
     });
     logActivity_(groupId, user.userId, 'group.invite_reset', {});
     bumpVersion_(groupId);
-    return { inviteCode: String(Groups.groupOf_(groupId).inviteCode) };
+    return { inviteCode: nextCode, syncSecret: nextSecret };
   });
 };
 
 Groups.transferOwnership_ = function (payload, user) {
   var groupId = requireString_(payload.groupId, 'groupId');
-  var newOwnerId = requireString_(payload.userId, 'userId');
-  var group = Groups.groupOf_(groupId);
-  if (!group) throw apiError_('NOT_FOUND', 'Group not found.');
-  if (String(group.ownerId) !== String(user.userId)) {
-    throw apiError_('FORBIDDEN', 'Only the current owner can transfer ownership.');
-  }
-  if (!Groups.isMember_(groupId, newOwnerId)) {
-    throw apiError_('VALIDATION', 'That user is not a member of the group.');
-  }
+  var newOwnerId = requireString_(payload.userId || payload.newOwnerId, 'userId');
   return withLock_(function () {
+    var group = Groups.groupOf_(groupId);
+    if (!group) throw apiError_('NOT_FOUND', 'Group not found.');
+    if (String(group.ownerId) !== String(user.userId)) {
+      throw apiError_('FORBIDDEN', 'Only the current owner can transfer ownership.');
+    }
+    if (!Groups.isMember_(groupId, newOwnerId)) {
+      throw apiError_('VALIDATION', 'That user is not a member of the group.');
+    }
     update_('Groups', groupId, { ownerId: newOwnerId });
     // Promote target to owner role, demote self to member.
     var members = query_('GroupMembers', function (m) {

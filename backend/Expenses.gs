@@ -88,32 +88,41 @@ Expenses.addCategory_ = function (payload, user) {
     Groups.assertMember_(groupId, user.userId);
   }
   return withLock_(function () {
+    if (scope === 'group') Groups.assertMember_(groupId, user.userId);
     var cat = insert_('Categories', {
       name: name, icon: icon, color: color, scope: scope,
       ownerId: scope === 'user' ? user.userId : '', groupId: groupId
     });
+    if (scope === 'group' && groupId) {
+      bumpVersion_(groupId);
+    }
     return { category: { categoryId: String(cat.categoryId), name: name, icon: icon, color: color, scope: scope } };
   });
 };
 
 Expenses.deleteCategory_ = function (payload, user) {
   var categoryId = requireString_(payload.categoryId, 'categoryId');
-  var cats = query_('Categories', function (c) { return String(c.categoryId) === categoryId; });
-  if (!cats.length) throw apiError_('NOT_FOUND', 'Category not found.');
-  var c = cats[0];
-  if (c.scope === 'global') throw apiError_('FORBIDDEN', 'Default categories cannot be deleted.');
-  if (c.scope === 'user' && String(c.ownerId) !== String(user.userId)) {
-    throw apiError_('FORBIDDEN', 'You can only delete your own categories.');
-  }
-  if (c.scope === 'group') {
-    Groups.assertMember_(c.groupId, user.userId);
-    var group = Groups.groupOf_(c.groupId);
-    if (group && String(group.ownerId) !== String(user.userId)) {
-      throw apiError_('FORBIDDEN', 'Only the group owner can delete group categories.');
+  return withLock_(function () {
+    var cats = query_('Categories', function (c) { return String(c.categoryId) === categoryId; });
+    if (!cats.length) throw apiError_('NOT_FOUND', 'Category not found.');
+    var c = cats[0];
+    if (c.scope === 'global') throw apiError_('FORBIDDEN', 'Default categories cannot be deleted.');
+    if (c.scope === 'user' && String(c.ownerId) !== String(user.userId)) {
+      throw apiError_('FORBIDDEN', 'You can only delete your own categories.');
     }
-  }
-  delete_('Categories', categoryId);
-  return { ok: true };
+    if (c.scope === 'group') {
+      Groups.assertMember_(c.groupId, user.userId);
+      var group = Groups.groupOf_(c.groupId);
+      if (group && String(group.ownerId) !== String(user.userId)) {
+        throw apiError_('FORBIDDEN', 'Only the group owner can delete group categories.');
+      }
+    }
+    delete_('Categories', categoryId);
+    if (c.scope === 'group' && c.groupId) {
+      bumpVersion_(c.groupId);
+    }
+    return { ok: true };
+  });
 };
 
 /* ------------------------------------------------------------------ */
@@ -617,10 +626,10 @@ Expenses.deletePayment_ = function (payload, user) {
 Expenses.addComment_ = function (payload, user) {
   var expenseId = requireString_(payload.expenseId, 'expenseId');
   var text = requireString_(payload.text, 'Comment', 1000);
-  var expense = Expenses.findExpense_(expenseId);
-  Groups.assertMember_(expense.groupId, user.userId);
 
   return withLock_(function () {
+    var expense = Expenses.findExpense_(expenseId);
+    Groups.assertMember_(expense.groupId, user.userId);
     var comment = insert_('Comments', {
       expenseId: expenseId,
       groupId: expense.groupId,

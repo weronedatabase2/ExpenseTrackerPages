@@ -4,8 +4,9 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import './index.css';
 
-// Register Service Worker with automatic background update checks and seamless reload
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+// Register Service Worker in production builds (GitHub Pages & AI Studio prod)
+// with automatic background update checks and seamless reload
+if (import.meta.env.PROD && typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   let reloading = false;
   const hadController = Boolean(navigator.serviceWorker.controller);
 
