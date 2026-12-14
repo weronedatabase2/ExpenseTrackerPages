@@ -41,6 +41,13 @@ import {
   todayISO,
 } from '../lib/format';
 import { Sync } from '../lib/sync';
+import {
+  fetchGroupBundle,
+  getCachedGroupBundle,
+  removeCachedGroupBundle,
+  setLastOpenedGroupId,
+  updateCachedGroupBundle,
+} from '../lib/cache';
 import type {
   ActivityItem,
   Budget,
@@ -81,17 +88,6 @@ interface GroupWorkspaceProps {
   onGroupLoaded?: (detail: GroupDetail) => void;
   onGroupDeleted: () => Promise<void>;
 }
-
-interface CachedGroupData {
-  detail: GroupDetail;
-  expenses: Expense[];
-  payments?: Payment[];
-  activity?: ActivityItem[];
-  summary?: GroupSummaryReport | null;
-  budgets?: Budget[];
-}
-
-const GROUP_CACHE = new Map<string, CachedGroupData>();
 
 const WALLET_ICON: Record<WalletType, React.ReactNode> = {
   cash: <Banknote className="w-5 h-5" />,
@@ -181,9 +177,8 @@ export function GroupWorkspace({
   const { toast } = useToast();
   const months = useMemo(() => recentMonths(18), []);
 
-  // Core data (hydrated immediately from in-memory cache when revisiting a group)
-  const cacheKey = `${currentUser.userId}:${groupId}`;
-  const cachedInit = GROUP_CACHE.get(cacheKey);
+  // Core data (hydrated immediately from persistent localStorage + RAM cache)
+  const cachedInit = getCachedGroupBundle(currentUser.userId, groupId);
   const [groupDetail, setGroupDetail] = useState<GroupDetail | null>(cachedInit?.detail ?? null);
   const [expenses, setExpenses] = useState<Expense[]>(cachedInit?.expenses ?? []);
   const [payments, setPayments] = useState<Payment[]>(cachedInit?.payments ?? []);
@@ -283,26 +278,6 @@ export function GroupWorkspace({
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
 
-  const updateCache = useCallback(
-    (gid: string, patch: Partial<CachedGroupData>) => {
-      const key = `${currentUser.userId}:${gid}`;
-      const prev = GROUP_CACHE.get(key);
-      if (prev) {
-        GROUP_CACHE.set(key, { ...prev, ...patch });
-      } else if (patch.detail) {
-        GROUP_CACHE.set(key, {
-          detail: patch.detail,
-          expenses: patch.expenses || [],
-          payments: patch.payments,
-          activity: patch.activity,
-          summary: patch.summary,
-          budgets: patch.budgets,
-        });
-      }
-    },
-    [currentUser.userId]
-  );
-
   const loadSummaryBg = useCallback(
     async (gid: string, rMonth: string, seq: number) => {
       setLoadingSummary(true);
@@ -313,14 +288,14 @@ export function GroupWorkspace({
         });
         if (loadSeqRef.current !== seq) return;
         setSummary(sumRes || null);
-        updateCache(gid, { summary: sumRes || null });
+        updateCachedGroupBundle(currentUser.userId, gid, { summary: sumRes || null });
       } catch {
         // Non-blocking background summary fetch
       } finally {
         if (loadSeqRef.current === seq) setLoadingSummary(false);
       }
     },
-    [updateCache]
+    [currentUser.userId]
   );
 
   const loadPaymentsTab = useCallback(
@@ -332,14 +307,14 @@ export function GroupWorkspace({
         const rows = payRes?.payments || [];
         setPayments(rows);
         setPaymentsLoaded(true);
-        updateCache(gid, { payments: rows });
+        updateCachedGroupBundle(currentUser.userId, gid, { payments: rows });
       } catch {
         // ignore
       } finally {
         if (loadSeqRef.current === seq) setLoadingPayments(false);
       }
     },
-    [updateCache]
+    [currentUser.userId]
   );
 
   const loadActivityTab = useCallback(
@@ -351,14 +326,14 @@ export function GroupWorkspace({
         const rows = Array.isArray(actRes) ? actRes : [];
         setActivity(rows);
         setActivityLoaded(true);
-        updateCache(gid, { activity: rows });
+        updateCachedGroupBundle(currentUser.userId, gid, { activity: rows });
       } catch {
         // ignore
       } finally {
         if (loadSeqRef.current === seq) setLoadingActivity(false);
       }
     },
-    [updateCache]
+    [currentUser.userId]
   );
 
   const loadAll = useCallback(
@@ -366,50 +341,34 @@ export function GroupWorkspace({
       const seq = ++loadSeqRef.current;
       const rMonth = opts?.repMonth ?? reportMonth;
       const bMonth = opts?.budMonth ?? budgetMonth;
-      const hasCached = GROUP_CACHE.has(`${currentUser.userId}:${groupId}`);
+      const hasCached = Boolean(getCachedGroupBundle(currentUser.userId, groupId));
       if (!opts?.silent && !hasCached) setLoading(true);
       setError('');
       try {
-        // Critical path: only 2 calls instead of 6 so the Expenses page renders ASAP.
-        // getGroup already includes current-month budgets, wallets, categories, members, and recurring rules.
-        const [detail, expRes] = await Promise.all([
-          apiCall<GroupDetail>('getGroup', { groupId }),
-          apiCall<{ expenses: Expense[] }>('listExpenses', { groupId, limit: 300 }),
-        ]);
-        if (loadSeqRef.current !== seq) return;
-        const nextExpenses = expRes?.expenses || [];
-        const nextBudgets = bMonth === currentMonthISO() ? detail.budgets || [] : budgets;
-        setGroupDetail(detail);
-        setExpenses(nextExpenses);
-        if (bMonth === currentMonthISO()) {
-          setBudgets(nextBudgets);
-        }
-        setGsName(detail.group.name);
-        setGsType(detail.group.type);
-        setGsCurrency(detail.group.currency);
-        updateCache(groupId, {
-          detail,
-          expenses: nextExpenses,
-          budgets: nextBudgets,
+        // Single-round-trip bundle: detail + expenses + summary + budgets in ONE Apps Script call
+        const bundle = await fetchGroupBundle(currentUser.userId, groupId, {
+          reportMonth: rMonth,
+          budgetMonth: bMonth,
+          limit: 300,
         });
-        onGroupLoaded?.(detail);
+        if (loadSeqRef.current !== seq) return;
+        setGroupDetail(bundle.detail);
+        setExpenses(bundle.expenses);
+        if (bundle.summary !== undefined) {
+          setSummary(bundle.summary);
+        }
+        if (bundle.budgets) {
+          setBudgets(bundle.budgets);
+        }
+        setGsName(bundle.detail.group.name);
+        setGsType(bundle.detail.group.type);
+        setGsCurrency(bundle.detail.group.currency);
+        onGroupLoaded?.(bundle.detail);
         setLoading(false);
 
-        // Background fetch for net balances / reports & active tab secondary data
-        void loadSummaryBg(groupId, rMonth, seq);
-        if (bMonth !== currentMonthISO()) {
-          setLoadingBudgets(true);
-          void apiCall<Budget[]>('listBudgets', { groupId, month: bMonth })
-            .then((rows) => {
-              if (loadSeqRef.current !== seq) return;
-              const arr = Array.isArray(rows) ? rows : [];
-              setBudgets(arr);
-              updateCache(groupId, { budgets: arr });
-            })
-            .catch(() => {})
-            .finally(() => {
-              if (loadSeqRef.current === seq) setLoadingBudgets(false);
-            });
+        // Only fetch summary separately if an older backend deployment used the fallback path
+        if (bundle.summary === undefined) {
+          void loadSummaryBg(groupId, rMonth, seq);
         }
         if (activeTabRef.current === 'settle') {
           void loadPaymentsTab(groupId, seq);
@@ -428,20 +387,21 @@ export function GroupWorkspace({
       }
     },
     [
+      currentUser.userId,
       groupId,
       reportMonth,
       budgetMonth,
       onGroupLoaded,
-      updateCache,
       loadSummaryBg,
       loadPaymentsTab,
       loadActivityTab,
     ]
   );
 
-  // Initial load on groupId change (hydrate instantly from cache if available)
+  // Initial load on groupId change (hydrate instantly from persistent cache if available)
   useEffect(() => {
-    const cached = GROUP_CACHE.get(`${currentUser.userId}:${groupId}`);
+    setLastOpenedGroupId(currentUser.userId, groupId);
+    const cached = getCachedGroupBundle(currentUser.userId, groupId);
     setGroupDetail(cached?.detail ?? null);
     setExpenses(cached?.expenses ?? []);
     setPayments(cached?.payments ?? []);
@@ -455,7 +415,13 @@ export function GroupWorkspace({
     setFilterCategory('');
     setFilterPayer('');
     setFilterQuery('');
-    void loadAll();
+    if (cached?.detail) {
+      setGsName(cached.detail.group.name);
+      setGsType(cached.detail.group.type);
+      setGsCurrency(cached.detail.group.currency);
+      onGroupLoaded?.(cached.detail);
+    }
+    void loadAll({ silent: Boolean(cached) });
   }, [groupId]);
 
   // Lazy-load payments or activity only when the user opens those tabs
@@ -820,6 +786,7 @@ export function GroupWorkspace({
         await apiCall('deleteGroup', { groupId });
         toast('Group permanently deleted', 'success');
       }
+      removeCachedGroupBundle(currentUser.userId, groupId);
       setConfirmLeaveOrDelete(null);
       await onGroupDeleted();
     } catch (err: any) {

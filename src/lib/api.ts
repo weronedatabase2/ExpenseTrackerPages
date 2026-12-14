@@ -41,6 +41,7 @@ const READ_ONLY_ACTIONS = new Set([
   'me',
   'listMyGroups',
   'getGroup',
+  'getGroupBundle',
   'listExpenses',
   'getExpense',
   'listPayments',

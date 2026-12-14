@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Wallet, Split, PieChart } from 'lucide-react';
 import { apiCall, setSessionToken } from '../lib/api';
-import type { User } from '../types';
+import type { GroupSummaryItem, User } from '../types';
 import { inputCls, labelCls, primaryBtnCls, useToast } from './UI';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -12,7 +12,7 @@ interface AuthViewsProps {
   resetToken?: string;
   onToggleDark: () => void;
   onNavigate: (hash: string) => void;
-  onAuthed: (user: User) => void;
+  onAuthed: (user: User, initialGroups?: GroupSummaryItem[]) => void;
 }
 
 export function AuthViews({
@@ -44,13 +44,13 @@ export function AuthViews({
     setError('');
     setBusy(true);
     try {
-      const data = await apiCall<{ token: string; user: User }>('login', {
+      const data = await apiCall<{ token: string; user: User; groups?: GroupSummaryItem[] }>('login', {
         email: email.trim(),
         password,
       });
       setSessionToken(data.token);
       toast(`Welcome back, ${data.user.name}`, 'success');
-      onAuthed(data.user);
+      onAuthed(data.user, Array.isArray(data.groups) ? data.groups : undefined);
     } catch (err: any) {
       setError(err?.message || 'Sign-in failed.');
     } finally {
@@ -71,14 +71,14 @@ export function AuthViews({
     }
     setBusy(true);
     try {
-      const data = await apiCall<{ token: string; user: User }>('register', {
+      const data = await apiCall<{ token: string; user: User; groups?: GroupSummaryItem[] }>('register', {
         name: name.trim(),
         email: email.trim(),
         password,
       });
       setSessionToken(data.token);
       toast('Account created', 'success');
-      onAuthed(data.user);
+      onAuthed(data.user, Array.isArray(data.groups) ? data.groups : []);
     } catch (err: any) {
       setError(err?.message || 'Registration failed.');
     } finally {

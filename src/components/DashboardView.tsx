@@ -41,6 +41,7 @@ interface DashboardViewProps {
   onCloseCreate: () => void;
   onOpenCreate: () => void;
   onRefresh: () => Promise<void>;
+  onPrefetchGroup?: (groupId: string) => void;
   onSelectGroup: (groupId: string) => void;
 }
 
@@ -53,6 +54,7 @@ export function DashboardView({
   onCloseCreate,
   onOpenCreate,
   onRefresh,
+  onPrefetchGroup,
   onSelectGroup,
 }: DashboardViewProps) {
   const { toast } = useToast();
@@ -217,6 +219,9 @@ export function DashboardView({
                 key={g.groupId}
                 role="button"
                 tabIndex={0}
+                onMouseEnter={() => onPrefetchGroup?.(g.groupId)}
+                onFocus={() => onPrefetchGroup?.(g.groupId)}
+                onTouchStart={() => onPrefetchGroup?.(g.groupId)}
                 onClick={() => onSelectGroup(g.groupId)}
                 onKeyDown={(ev) => {
                   if (ev.key === 'Enter' || ev.key === ' ') {

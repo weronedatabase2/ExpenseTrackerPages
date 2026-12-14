@@ -116,7 +116,7 @@ Auth.register_ = function (payload) {
     });
     Mailer.sendWelcome_(email, name);
     var token = Auth.createSession_(user.userId);
-    return { token: token, user: Auth.publicUser_(user) };
+    return { token: token, user: Auth.publicUser_(user), groups: [] };
   });
 };
 
@@ -152,10 +152,22 @@ Auth.login_ = function (payload) {
     throw apiError_('UNAUTHORIZED', 'Incorrect email or password.');
   }
 
-  metaSet_(lockKey, null);
-  update_('Users', user.userId, { lastLoginAt: nowIso_() });
-  var token = Auth.createSession_(user.userId);
-  return { token: token, user: Auth.publicUser_(Auth.findUserById_(user.userId)) };
+  // Read user's groups from shared CacheService BEFORE acquiring the write lock
+  // so login returns the landing page data in a single HTTP round-trip.
+  var groups = Groups.listMyGroups_(user);
+  var hadFails = Boolean(fails && (fails.count || fails.lockedUntil));
+  var lastLoginMs = user.lastLoginAt ? new Date(user.lastLoginAt).getTime() : 0;
+  var shouldUpdateLastLogin = !lastLoginMs || (Date.now() - lastLoginMs) > 6 * 60 * 60 * 1000;
+
+  var token = withLock_(function () {
+    if (hadFails) metaSet_(lockKey, null);
+    if (shouldUpdateLastLogin) {
+      update_('Users', user.userId, { lastLoginAt: nowIso_() });
+    }
+    return Auth.createSession_(user.userId);
+  });
+
+  return { token: token, user: Auth.publicUser_(user), groups: groups };
 };
 
 Auth.logout_ = function (token, user) {

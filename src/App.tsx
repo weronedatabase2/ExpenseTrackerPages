@@ -23,6 +23,13 @@ import {
   setSessionToken,
 } from './lib/api';
 import { Sync } from './lib/sync';
+import {
+  clearUserCaches,
+  getCachedGroups,
+  getLastOpenedGroupId,
+  prefetchGroupBundle,
+  setCachedGroups,
+} from './lib/cache';
 import type { GroupDetail, GroupSummaryItem, GroupTab, User } from './types';
 import { Avatar, Modal, ToastProvider, useToast } from './components/UI';
 import { AuthViews, type AuthMode } from './components/AuthViews';
@@ -131,19 +138,31 @@ function AppShell() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // SplitSpend User & Groups state (hydrate instantly from device-cached session)
-  const [user, setUser] = useState<User | null>(() =>
-    getSessionToken() ? getCachedUser() : null
-  );
+  // SplitSpend User & Groups state (hydrate instantly from device-cached session & groups)
+  const initialUser = getSessionToken() ? getCachedUser() : null;
+  const [user, setUser] = useState<User | null>(() => initialUser);
   const [restoringSession, setRestoringSession] = useState<boolean>(
-    () => Boolean(getSessionToken() && !getCachedUser())
+    () => Boolean(getSessionToken() && !initialUser)
   );
-  const [groups, setGroups] = useState<GroupSummaryItem[]>([]);
-  const [loadingGroups, setLoadingGroups] = useState<boolean>(() => Boolean(getSessionToken()));
+  const [groups, setGroups] = useState<GroupSummaryItem[]>(() =>
+    initialUser ? getCachedGroups(initialUser.userId) : []
+  );
+  const [loadingGroups, setLoadingGroups] = useState<boolean>(
+    () => Boolean(getSessionToken() && (!initialUser || getCachedGroups(initialUser.userId).length === 0))
+  );
   const [groupsError, setGroupsError] = useState('');
   const [activeGroupMeta, setActiveGroupMeta] = useState<GroupDetail | null>(null);
   const [createGroupOpen, setCreateGroupOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+
+  const warmLikelyGroup = useCallback((uid: string, list: GroupSummaryItem[]) => {
+    if (!uid || !list.length) return;
+    const lastId = getLastOpenedGroupId(uid);
+    const targetId = list.some((g) => g.groupId === lastId) ? lastId! : list[0].groupId;
+    window.setTimeout(() => {
+      prefetchGroupBundle(uid, targetId);
+    }, 150);
+  }, []);
 
   // Boot runtime config + real-time sync + restore cached session
   useEffect(() => {
@@ -159,19 +178,23 @@ function AppShell() {
         return;
       }
       if (!cancelled) {
-        setLoadingGroups(true);
         setGroupsError('');
       }
       try {
         const data = await apiCall<{ user: User; groups: GroupSummaryItem[] }>('me', {});
         if (cancelled) return;
         if (data?.user) {
+          const nextGroups = Array.isArray(data.groups) ? data.groups : [];
           setUser(data.user);
           setCachedUser(data.user);
-          setGroups(Array.isArray(data.groups) ? data.groups : []);
+          setGroups(nextGroups);
+          setCachedGroups(data.user.userId, nextGroups);
           const current = parseHashRoute();
           if (current.page === 'auth' && current.mode !== 'reset') {
             navigate('#/groups');
+          }
+          if (current.page !== 'group') {
+            warmLikelyGroup(data.user.userId, nextGroups);
           }
         }
       } catch (err: any) {
@@ -187,6 +210,7 @@ function AppShell() {
       }
     });
     const onUnauth = () => {
+      clearUserCaches();
       setSessionToken('');
       setUser(null);
       setGroups([]);
@@ -201,7 +225,7 @@ function AppShell() {
       window.removeEventListener('ss:unauthorized', onUnauth);
       Sync.cleanup();
     };
-  }, [navigate, toast]);
+  }, [navigate, toast, warmLikelyGroup]);
 
   // Groups loading
   const loadGroups = useCallback(async () => {
@@ -209,7 +233,10 @@ function AppShell() {
     setGroupsError('');
     try {
       const data = await apiCall<GroupSummaryItem[]>('listMyGroups', {});
-      setGroups(Array.isArray(data) ? data : []);
+      const list = Array.isArray(data) ? data : [];
+      setGroups(list);
+      const u = getCachedUser();
+      if (u?.userId) setCachedGroups(u.userId, list);
     } catch (err: any) {
       setGroupsError(err?.message || 'Could not load groups.');
     } finally {
@@ -218,13 +245,22 @@ function AppShell() {
   }, []);
 
   const handleAuthed = useCallback(
-    (authedUser: User) => {
+    (authedUser: User, initialGroups?: GroupSummaryItem[]) => {
       setUser(authedUser);
       setCachedUser(authedUser);
-      void loadGroups();
+      if (Array.isArray(initialGroups)) {
+        setGroups(initialGroups);
+        setCachedGroups(authedUser.userId, initialGroups);
+        setLoadingGroups(false);
+        warmLikelyGroup(authedUser.userId, initialGroups);
+      } else {
+        const cached = getCachedGroups(authedUser.userId);
+        if (cached.length) setGroups(cached);
+        void loadGroups();
+      }
       navigate('#/groups');
     },
-    [loadGroups, navigate]
+    [loadGroups, navigate, warmLikelyGroup]
   );
 
   const handleUserUpdated = useCallback((updatedUser: User) => {
@@ -238,13 +274,14 @@ function AppShell() {
     } catch {
       // ignore
     }
+    clearUserCaches(user?.userId);
     setSessionToken('');
     setUser(null);
     setGroups([]);
     setActiveGroupMeta(null);
     toast('Signed out', 'info');
     navigate('#/login');
-  }, [navigate, toast]);
+  }, [navigate, toast, user?.userId]);
 
   if (restoringSession) {
     return (
@@ -361,6 +398,8 @@ function AppShell() {
                 <button
                   key={g.groupId}
                   type="button"
+                  onMouseEnter={() => prefetchGroupBundle(user.userId, g.groupId)}
+                  onFocus={() => prefetchGroupBundle(user.userId, g.groupId)}
                   onClick={() =>
                     navigate(`#/group/${encodeURIComponent(g.groupId)}/expenses`)
                   }
@@ -467,6 +506,7 @@ function AppShell() {
               onCloseCreate={() => setCreateGroupOpen(false)}
               onOpenCreate={() => setCreateGroupOpen(true)}
               onRefresh={loadGroups}
+              onPrefetchGroup={(gid) => prefetchGroupBundle(user.userId, gid)}
               onSelectGroup={(gid) =>
                 navigate(`#/group/${encodeURIComponent(gid)}/expenses`)
               }

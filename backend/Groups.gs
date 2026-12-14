@@ -151,6 +151,32 @@ Groups.getGroup_ = function (payload, user) {
   };
 };
 
+/**
+ * Single-round-trip bundle for opening a group workspace: returns group detail,
+ * recent expenses, monthly summary (with net balances & settlements), and budgets
+ * in ONE Apps Script execution (reusing per-execution TABLE_CACHE_).
+ */
+Groups.getGroupBundle_ = function (payload, user) {
+  var groupId = requireString_(payload.groupId, 'groupId');
+  var reportMonth = payload.reportMonth ? String(payload.reportMonth).slice(0, 7) : currentMonth_();
+  var budgetMonth = payload.budgetMonth ? String(payload.budgetMonth).slice(0, 7) : currentMonth_();
+  var limit = Math.min(Number(payload.limit) || 300, MAX_LIST_LIMIT);
+
+  var detail = Groups.getGroup_({ groupId: groupId }, user);
+  var expRes = Expenses.listExpenses_({ groupId: groupId, limit: limit }, user);
+  var summary = Reports.groupSummary_({ groupId: groupId, month: reportMonth }, user);
+  var budgets = (budgetMonth === currentMonth_())
+    ? detail.budgets
+    : Wallets.listBudgets_({ groupId: groupId, month: budgetMonth }, user);
+
+  return {
+    detail: detail,
+    expenses: expRes.expenses || [],
+    summary: summary,
+    budgets: budgets
+  };
+};
+
 Groups.updateGroup_ = function (payload, user) {
   var groupId = requireString_(payload.groupId, 'groupId');
   Groups.assertMember_(groupId, user.userId);

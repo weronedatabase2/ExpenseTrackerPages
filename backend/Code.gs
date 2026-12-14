@@ -112,6 +112,7 @@ function dispatch_(req) {
   if (a === 'joinGroup') return Groups.joinGroup_(payload, user);
   if (a === 'listMyGroups') return Groups.listMyGroups_(user);
   if (a === 'getGroup') return Groups.getGroup_(payload, user);
+  if (a === 'getGroupBundle') return Groups.getGroupBundle_(payload, user);
   if (a === 'updateGroup') return Groups.updateGroup_(payload, user);
   if (a === 'leaveGroup') return Groups.leaveGroup_(payload, user);
   if (a === 'deleteGroup') return Groups.deleteGroup_(payload, user);
